@@ -101,12 +101,15 @@
   ];
 
   HK.BOSSE = {
-    krachkobold: {
-      name: 'Krach-Kobold',
+    bruellgrimm: {
+      name: 'Brüllgrimm',
+      titel: 'der Donnerriese',
       schwaeche: 'willenskraft',
-      spruch: 'Ich bin LAUT! Und ihr werdet NIE leise sein!',
-      sieg: 'Psst … der Krach-Kobold schleicht sich davon!',
+      spruch: 'HÖRT IHR MICH?! Mein Gebrüll sprengt eure Burg in Stücke!',
+      sieg: 'Brüllgrimm zerfällt zu einem Haufen stiller Steine.',
     },
   };
-  HK.BOSS_POOL = ['krachkobold'];
+  // Alte Boss-Namen aus früheren Versionen
+  HK.BOSS_ALT = { krachkobold: 'bruellgrimm' };
+  HK.BOSS_POOL = ['bruellgrimm'];
 })();

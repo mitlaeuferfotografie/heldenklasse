@@ -141,7 +141,14 @@
   L.laden = function () {
     try {
       const s = JSON.parse(localStorage.getItem(SCHLUESSEL));
-      if (s && s.version === 1) return s;
+      if (s && s.version === 1) {
+        // Spielstände mit umbenannten Bossen weiterführen
+        (s.gruppen || []).forEach((g) => {
+          if (g.boss && !HK.BOSSE[g.boss.key]) g.boss.key = HK.BOSS_ALT[g.boss.key] || HK.BOSS_POOL[0];
+          g.bossReihe = (g.bossReihe || []).map((k) => HK.BOSS_ALT[k] || k);
+        });
+        return s;
+      }
     } catch (e) { /* leer */ }
     return { version: 1, pin: null, ton: false, lautstaerke: 0.6, gruppen: [] };
   };

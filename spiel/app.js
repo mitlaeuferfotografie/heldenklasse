@@ -579,7 +579,7 @@
       const k = modal(
         `<h2 style="color:#ffe27a">${zurueck ? 'Ein alter Bekannter …' : 'Ein Boss erscheint …'}</h2>` +
         `<div class="bosskarte" id="bk"><div class="innen"><div class="seite rueck">?</div><div class="seite vorn">` +
-        `<div class="bild">${G.boss(b.key)}</div><h3>${d.name}${zurueck ? ' ist zurück!' : ''}</h3><p>„${d.spruch}“</p>` +
+        `<div class="bild">${G.boss(b.key)}</div><h3>${d.name}${zurueck ? ' ist zurück!' : ''}</h3>${d.titel && !zurueck ? `<div class="titel">${d.titel}</div>` : ''}<p>„${d.spruch}“</p>` +
         `<div class="sw">${G.symbol(sw.id, sw.farbe)} Schwachstelle: ${sw.name}</div></div></div></div>` +
         `<p id="bkHinweis">Tippe auf die Karte!</p><div class="zeile versteckt" id="bkWeiter"><button class="knopf">Wir nehmen den Kampf auf!</button></div>`,
         { dunkel: true }

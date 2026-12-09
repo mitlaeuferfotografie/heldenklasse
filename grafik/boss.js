@@ -52,10 +52,56 @@
     return s;
   }
 
-  HK.grafik.bossListe = { krachkobold };
+  function bruellgrimm() {
+    const m = '#8a8378', d = '#665f56', l = '#aca596', moos = '#6f8f3a', glut = '#ff8a2e';
+    let s = '';
+    s += `<ellipse cx="0" cy="0" rx="110" ry="11" fill="#000" opacity=".32"/>`;
+    s += `<g class="huepf">`;
+    // Beine wie Felssäulen
+    s += `<path class="o" d="M-52,-62 L-56,-18 L-72,-12 L-72,2 L-24,2 L-26,-18 L-20,-62 Z" fill="${d}"/>`;
+    s += `<path class="o" d="M20,-62 L26,-18 L24,2 L72,2 L72,-12 L56,-18 L52,-62 Z" fill="${m}"/>`;
+    s += `<path d="M-70,-4 L-26,-4 M26,-4 L70,-4" stroke="${OL}" stroke-width="2" opacity=".5"/>`;
+    // linker Arm hängt, Faust am Boden
+    s += `<path class="o" d="M-54,-172 L-94,-160 L-114,-110 L-120,-76 L-90,-74 L-84,-106 L-64,-138 Z" fill="${d}"/>`;
+    s += `<path class="o" d="M-130,-82 L-92,-88 L-80,-62 L-90,-34 L-126,-36 L-138,-58 Z" fill="${m}"/>`;
+    s += `<path d="M-126,-64 L-96,-66 M-124,-50 L-94,-52" stroke="${d}" stroke-width="3" stroke-linecap="round"/>`;
+    // Rumpf: ein gewaltiger Felsbrocken
+    s += `<path class="o" d="M-64,-56 L-76,-122 L-58,-170 L-20,-184 L24,-186 L62,-172 L78,-124 L66,-56 Z" fill="${m}"/>`;
+    s += `<path d="M-64,-56 L-76,-122 L-58,-170 L-40,-176 L-50,-122 L-42,-58 Z" fill="${d}"/>`;
+    s += `<path d="M24,-186 L62,-172 L72,-142 L40,-152 Z" fill="${l}"/>`;
+    s += `<path d="M-6,-150 L2,-132 L-8,-114 L0,-96 M34,-122 L48,-106 L42,-86" fill="none" stroke="${d}" stroke-width="3" stroke-linecap="round"/>`;
+    s += `<path class="rune" d="M-22,-112 L-10,-98 L-18,-82 L-6,-66 M22,-150 L30,-136 L24,-124" fill="none" stroke="${glut}" stroke-width="3.5" stroke-linecap="round"/>`;
+    s += `<path class="o" d="M-58,-170 Q-46,-182 -26,-182 Q-30,-170 -42,-168 Q-50,-160 -58,-170 Z" fill="${moos}" style="stroke-width:2"/>`;
+    s += `<path class="o" d="M40,-180 Q56,-180 64,-170 Q54,-166 46,-170 Z" fill="${moos}" style="stroke-width:2"/>`;
+    // rechter Arm mit erhobener Faust
+    s += `<g class="faust"><path class="o" d="M54,-180 L100,-170 L122,-192 L106,-206 L92,-184 L62,-150 Z" fill="${m}"/>`;
+    s += `<path class="o" d="M96,-208 L122,-222 L138,-204 L132,-182 L108,-178 L94,-192 Z" fill="${l}"/>`;
+    s += `<path d="M104,-200 L126,-210 M108,-190 L130,-196" stroke="${d}" stroke-width="3" stroke-linecap="round"/></g>`;
+    // Kopf zwischen den Schultern
+    s += `<path class="o" d="M-38,-160 L-44,-198 L-24,-224 L14,-228 L40,-208 L42,-168 L20,-150 L-20,-150 Z" fill="${m}"/>`;
+    s += `<path d="M-38,-160 L-44,-198 L-24,-224 L-14,-222 L-28,-196 L-24,-156 Z" fill="${d}"/>`;
+    s += `<path class="o" d="M-24,-224 L-14,-236 L0,-228 L10,-240 L18,-226 Z" fill="${moos}" style="stroke-width:2"/>`;
+    // glühende Augen unter dem schweren Brauenwulst
+    s += `<g class="rune"><circle cx="-16" cy="-182" r="12" fill="#ffb02e" opacity=".5"/><circle cx="18" cy="-184" r="12" fill="#ffb02e" opacity=".5"/></g>`;
+    s += `<ellipse class="o" cx="-16" cy="-182" rx="7.5" ry="5" fill="#ffe14a" style="stroke-width:2"/><ellipse class="o" cx="18" cy="-184" rx="7.5" ry="5" fill="#ffe14a" style="stroke-width:2"/><circle cx="-14" cy="-182" r="2.2" fill="#c0281e"/><circle cx="16" cy="-184" r="2.2" fill="#c0281e"/>`;
+    s += `<path class="o" d="M-38,-206 L-6,-197 L4,-199 L38,-212 L37,-200 L4,-190 L-6,-190 L-36,-195 Z" fill="${d}"/>`;
+    // brüllendes Maul
+    s += `<g class="maul"><path class="o" d="M-26,-174 Q0,-180 26,-176 L22,-148 Q0,-136 -22,-148 Z" fill="#3a1a12"/>`;
+    s += `<ellipse class="rune" cx="0" cy="-154" rx="13" ry="6" fill="${glut}" opacity=".85"/>`;
+    s += `<path d="M-19,-174 L-14,-164 L-9,-175 Z M9,-176 L14,-166 L19,-176 Z M-12,-142 L-8,-150 L-4,-141 Z M6,-141 L10,-150 L14,-142 Z" fill="#d8d2c4" stroke="${OL}" stroke-width="1.5" stroke-linejoin="round"/></g>`;
+    s += `</g>`;
+    // Gebrüll: Druckwellen und fliegende Steinchen
+    s += `<g class="schall" fill="none" stroke="#ffe8b0" stroke-width="5" stroke-linecap="round">`;
+    s += `<path d="M-34,-178 Q-48,-160 -34,-142"/><path d="M-50,-190 Q-70,-160 -50,-130" style="animation-delay:.25s"/><path d="M-66,-202 Q-94,-160 -66,-118" style="animation-delay:.5s"/></g>`;
+    s += `<g class="steine" fill="${l}" stroke="${OL}" stroke-width="2" stroke-linejoin="round">`;
+    s += `<path d="M-60,-150 l7,-3 l3,6 l-7,4 Z"/><path d="M-80,-176 l6,-4 l4,6 l-6,3 Z" style="animation-delay:.4s"/><path d="M-70,-132 l5,-2 l2,5 l-5,2 Z" style="animation-delay:.8s"/></g>`;
+    return s;
+  }
+
+  HK.grafik.bossListe = { bruellgrimm }; // krachkobold bleibt als Vorlage in der Datei
 
   HK.grafik.boss = function (key, klasse) {
-    const f = HK.grafik.bossListe[key] || krachkobold;
+    const f = HK.grafik.bossListe[key] || bruellgrimm;
     return `<svg class="boss-svg ${klasse || ''}" viewBox="-150 -250 300 262" xmlns="http://www.w3.org/2000/svg">${f()}</svg>`;
   };
 })();

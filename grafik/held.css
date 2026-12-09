@@ -69,3 +69,7 @@
 @keyframes hk-fahne { 50% { transform: skewY(8deg) scaleX(.9); } }
 .nebel { animation: hk-nebel 9s ease-in-out infinite alternate; }
 @keyframes hk-nebel { to { transform: translateX(-40px); opacity: .6; } }
+.boss-svg .steine path { animation: hk-stein 1.2s ease-out infinite; }
+@keyframes hk-stein { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-40px, 10px) rotate(90deg); opacity: 0; } }
+.boss-svg .faust { transform-box: fill-box; transform-origin: 0% 100%; animation: hk-faust 1.6s ease-in-out infinite; }
+@keyframes hk-faust { 50% { transform: rotate(-6deg); } }

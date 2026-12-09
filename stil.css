@@ -228,3 +228,4 @@ input[type=range] { width: 30vh; }
 .wert-kachel.doppelt { box-shadow: 0 0 0 .5vh #ffcf3a, 0 .5vh 0 rgba(0,0,0,.3); }
 .wert-kachel.probe::after { content: "?"; position: absolute; top: -1.8vh; right: -1.4vh; width: 3.6vh; height: 3.6vh; display: flex; align-items: center; justify-content: center; font-family: "Arial Black", sans-serif; font-size: 2vh; background: #ddd; border: .35vh solid #1b1b22; border-radius: 50%; }
 .wert-kachel.probe.erfuellt::after { content: "✓"; background: #3aa35a; color: #fff; }
+.bosskarte .vorn .titel { font-size: 2.8vh; font-weight: bold; color: #ffcf9a; margin: -1vh 0 1vh; text-transform: uppercase; letter-spacing: .12em; }
