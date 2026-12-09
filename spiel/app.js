@@ -50,12 +50,15 @@
   }
 
   /* ---------- Würfel-Grafik ---------- */
-  const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-  const pipsHtml = (n) => Array.from({ length: 9 }, (_, i) => `<i class="${PIPS[n].includes(i) ? 'an' : ''}"></i>`).join('');
-  function miniWuerfel(n) {
-    const pos = [[8, 8], [15, 8], [22, 8], [8, 15], [15, 15], [22, 15], [8, 22], [15, 22], [22, 22]];
-    return `<svg viewBox="0 0 30 30"><rect x="2" y="2" width="26" height="26" rx="6" fill="#fff" stroke="#1b1b22" stroke-width="2.5"/>${PIPS[n].map((i) => `<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="2.6" fill="#1b1b22"/>`).join('')}</svg>`;
+  // Jede Würfelseite zeigt ein Ereignis: die vier Eigenschaften, die Vier-Werte-Probe, den Glückstag
+  const KLEE = `<svg viewBox="0 0 64 64"><g stroke="#1b1b22" stroke-width="3" fill="#3aa35a"><circle cx="22" cy="22" r="12"/><circle cx="42" cy="22" r="12"/><circle cx="22" cy="40" r="12"/><circle cx="42" cy="40" r="12"/></g><path d="M32,32 Q36,48 46,58" fill="none" stroke="#1b1b22" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="31" r="5" fill="#ffcf3a" stroke="#1b1b22" stroke-width="2.5"/></svg>`;
+  function wuerfelSeite(i) {
+    const ev = HK.EREIGNISSE[i];
+    if (ev.wert) { const w = HK.wert(ev.wert); return G.symbol(w.id, w.farbe); }
+    if (ev.id === 'vier') return `<div class="vier">${HK.WERTE.map((w) => G.symbol(w.id, w.farbe)).join('')}</div>`;
+    return KLEE;
   }
+  const miniWuerfel = (i) => `<div class="mini-wuerfel">${wuerfelSeite(i)}</div>`;
 
   /* ---------- Start ---------- */
   function init() {
@@ -470,7 +473,7 @@
       $(`.wert-kachel[data-wert="${w.id}"]`).classList.toggle('probe', !!ereignisJetzt && ereignisJetzt.id === 'vier');
     });
     const i = HK.EREIGNISSE.findIndex((e) => e.id === id);
-    $('#ereignisBox').innerHTML = i < 0 ? '' : `<div class="ev"><div class="mini">${miniWuerfel(i + 1)}</div><div>${HK.EREIGNISSE[i].titel}</div></div>`;
+    $('#ereignisBox').innerHTML = i < 0 ? '' : `<div class="ev">${miniWuerfel(i)}<div>${HK.EREIGNISSE[i].titel}</div></div>`;
   }
 
   /* ---------- Punkte ---------- */
@@ -539,10 +542,13 @@
   /* ---------- Würfel-Ereignis ---------- */
   function wuerfeln() {
     return new Promise((res) => {
-      const k = modal(`<h2>Würfel-Ereignis</h2><p>Wer würfelt heute? Tippe auf den Würfel!</p><div class="wuerfel warten" id="wf">${pipsHtml(6)}</div><div id="wfErg"></div>`);
+      const k = modal(`<h2>Würfel-Ereignis</h2><p>Wer würfelt heute? Tippe auf den Würfel!</p><div class="wuerfel warten" id="wf">${wuerfelSeite(0)}</div><div id="wfErg"></div>`);
       const wf = $('#wf', k);
       let gewuerfelt = false;
-      const zeige = (n) => wf.querySelectorAll('i').forEach((p, i) => p.classList.toggle('an', PIPS[n].includes(i)));
+      let letzte = 0;
+      const zeige = (i) => { wf.innerHTML = wuerfelSeite(i); letzte = i; };
+      let start = 0;
+      const vorlauf = setInterval(() => { if (!gewuerfelt) zeige((start = (start + 1) % 6)); }, 900);
       wf.onclick = () => {
         if (gewuerfelt) return;
         gewuerfelt = true;
@@ -551,11 +557,12 @@
         HK.klang.wuerfel();
         let n = 0;
         const iv = setInterval(() => {
-          zeige(1 + Math.floor(Math.random() * 6));
+          zeige((letzte + 1 + Math.floor(Math.random() * 5)) % 6);
           if (++n < 10) return;
           clearInterval(iv);
           const z = Math.floor(Math.random() * 6);
-          zeige(z + 1);
+          clearInterval(vorlauf);
+          zeige(z);
           wf.classList.remove('rollt');
           HK.klang.krone();
           const ev = HK.EREIGNISSE[z];

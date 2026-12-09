@@ -174,7 +174,12 @@ button { font-family: inherit; cursor: pointer; }
 input[type=range] { width: 30vh; }
 
 /* Würfel */
-.wuerfel { width: 24vh; height: 24vh; margin: 2vh auto; background: #fff; border: .7vh solid #1b1b22; border-radius: 3.4vh; box-shadow: 0 1.2vh 0 rgba(0,0,0,.35), inset -1.4vh -1.4vh 0 #e8e0cc; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 3vh; cursor: pointer; }
+.wuerfel { width: 24vh; height: 24vh; margin: 2vh auto; background: #fff; border: .7vh solid #1b1b22; border-radius: 3.4vh; box-shadow: 0 1.2vh 0 rgba(0,0,0,.35), inset -1.4vh -1.4vh 0 #e8e0cc; display: flex; align-items: center; justify-content: center; padding: 2.6vh; cursor: pointer; }
+.wuerfel > svg { width: 100%; height: 100%; }
+.wuerfel .vier, .mini-wuerfel .vier { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; width: 100%; height: 100%; }
+.wuerfel .vier svg, .mini-wuerfel .vier svg { width: 100%; height: 100%; }
+.mini-wuerfel { width: 5.4vh; height: 5.4vh; flex: none; display: flex; align-items: center; justify-content: center; padding: .5vh; background: #fff; border: .35vh solid #1b1b22; border-radius: 1vh; }
+.mini-wuerfel > svg { width: 100%; height: 100%; }
 .wuerfel i { width: 4.4vh; height: 4.4vh; border-radius: 50%; background: #1b1b22; place-self: center; visibility: hidden; }
 .wuerfel i.an { visibility: visible; }
 .wuerfel.rollt { animation: hk-rollen .16s linear infinite; }
