@@ -3,7 +3,7 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1b22; }
 body {
   font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif; color: #1b1b22;
-  user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 #app { position: fixed; inset: 0; overflow: hidden; }
 .ebene { position: absolute; inset: 0; }
@@ -229,3 +229,7 @@ input[type=range] { width: 30vh; }
 .wert-kachel.probe::after { content: "?"; position: absolute; top: -1.8vh; right: -1.4vh; width: 3.6vh; height: 3.6vh; display: flex; align-items: center; justify-content: center; font-family: "Arial Black", sans-serif; font-size: 2vh; background: #ddd; border: .35vh solid #1b1b22; border-radius: 50%; }
 .wert-kachel.probe.erfuellt::after { content: "✓"; background: #3aa35a; color: #fff; }
 .bosskarte .vorn .titel { font-size: 2.8vh; font-weight: bold; color: #ffcf9a; margin: -1vh 0 1vh; text-transform: uppercase; letter-spacing: .12em; }
+#ruheHinweis { position: absolute; bottom: 2.5vh; left: 0; right: 0; text-align: center; font-size: 2.2vh; color: rgba(255,246,220,.75); text-shadow: 0 0 .5vh #000; }
+#ruhe:not(.versteckt) ~ #ecke #eckeRing { opacity: .35; transform: scale(.6); animation: hk-ecke-puls 2.4s ease-in-out infinite; }
+#ruhe:not(.versteckt) ~ #ecke.laedt #eckeRing { animation: hk-ring 1.2s linear forwards; }
+@keyframes hk-ecke-puls { 50% { opacity: .7; transform: scale(.75); } }
