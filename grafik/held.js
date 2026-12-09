@@ -81,6 +81,11 @@
         // Schienbeinplatten mit Verzierung
         s += `<path d="M-27,-48 L-34,-24" stroke="${c.d}" stroke-width="3" stroke-linecap="round"/>`;
       }
+      if (t >= 4) {
+        // Kniedorn
+        s += `<path class="o" d="M${-24 - r * 0.6},-64 L${-24 - r - 12},-74 L${-24 - r * 0.6},-54 Z" fill="${t === 5 ? c.t : c.l}"/>`;
+        s += `<path class="o" d="M${22 + r * 0.5},-66 L${22 + r * 0.8 + 9},-74 L${22 + r * 0.5},-58 Z" fill="${c.d}"/>`;
+      }
     }
     return s;
   }
@@ -115,33 +120,63 @@
   /* ---------- Schwert (Hände) ---------- */
   // lokal: Griffmitte im Ursprung, Klinge zeigt nach oben (negativ y)
   function schwertLokal(t) {
-    const L = [100, 108, 116, 122, 126, 128, 132][t + 1];
-    const bw = [8, 9, 10, 11, 12, 14, 15][t + 1] / 2;
-    const gw = [12, 16, 18, 22, 26, 28, 32][t + 1];
+    const L = [100, 108, 116, 124, 132, 138, 142][t + 1];
+    const bw = [8, 9, 10, 11, 13, 16, 18][t + 1] / 2;
+    const gw = [12, 16, 18, 22, 30, 34, 40][t + 1];
     const klinge = ['#b07a4c', '#c3c8d0', '#c9ced8', '#e8f1fb', '#fff6dc', '#c8f4ff', '#2a2456'][t + 1];
     const parier = ['#7a5230', '#5b5f6b', '#4f5360', '#2f55a8', '#e0b23c', '#5a3aa8', '#ffcf5a'][t + 1];
     const griff = ['#7a5230', '#3b2a1a', '#3b2a1a', '#2b1f3d', '#5a1a1a', '#2b1f3d', '#120e30'][t + 1];
     let s = '';
+    // Leuchten hinter der Klinge
+    if (t === 5) s += `<path class="rune" d="M${-bw - 7},-6 L${bw + 7},-6 L${bw + 7},${-L} L0,${-L - 26} L${-bw - 7},${-L} Z" fill="#9ff3ff" opacity=".35"/>`;
+    if (t === 4) s += `<path class="rune" d="M${-bw - 5},-6 L${bw + 5},-6 L${bw + 5},${-L} L0,${-L - 20} L${-bw - 5},${-L} Z" fill="#f07cff" opacity=".22"/>`;
     // Klinge
-    const spitze = t < 0 ? `Q0,${-L - 8} ${-bw},${-L}` : `L0,${-L - 12} L${-bw},${-L}`;
-    s += `<path class="o" d="M${-bw},-8 L${bw},-8 L${bw},${-L} ${t < 0 ? `Q0,${-L - 8} ${-bw},${-L}` : `L0,${-L - 12} L${-bw},${-L}`} Z" fill="${klinge}"/>`;
-    if (t >= 0 && t !== 4 && t !== 5) s += `<path d="M1,-12 L${bw},-12 L${bw},${-L} L1,${-L - 6} Z" fill="#000" opacity=".12"/>`;
+    if (t === 4) {
+      // Kristallklinge mit gezackten Kanten
+      let li = '', re = '';
+      for (let y = -8, k = 0; y > -L; y -= 15, k++) {
+        const z = k % 2 ? 3 : 0;
+        re += ` L${bw + z},${y}`;
+        li = ` L${-bw - z},${y}` + li;
+      }
+      s += `<path class="o" d="M${-bw},-8${re} L${bw},${-L} L0,${-L - 18} L${-bw},${-L}${li} Z" fill="${klinge}"/>`;
+      s += `<path d="M0,-10 L${bw},-34 L0,${-L} L${-bw},-58 Z" fill="#fff" opacity=".6"/><path d="M0,-10 L0,${-L - 14}" stroke="#4fa3cc" stroke-width="1.6"/>`;
+    } else {
+      const spitze = t < 0 ? `Q0,${-L - 8} ${-bw},${-L}` : `L0,${-L - (t >= 3 ? 16 : 12)} L${-bw},${-L}`;
+      s += `<path class="o" d="M${-bw},-8 L${bw},-8 L${bw},${-L} ${spitze} Z" fill="${klinge}"/>`;
+    }
+    if (t >= 0 && t <= 3) s += `<path d="M1,-12 L${bw},-12 L${bw},${-L} L1,${-L - 6} Z" fill="#000" opacity=".12"/>`;
     if (t >= 2 && t <= 3) s += `<path d="M-1,-14 L1,-14 L1,${-L + 10} L-1,${-L + 10} Z" fill="${t === 2 ? '#5fc6ff' : '#e0b23c'}"/>`;
-    if (t === 4) s += `<path d="M0,-10 L${bw},-30 L0,${-L} L${-bw},-50 Z" fill="#fff" opacity=".55"/><path d="M0,-10 L${bw},-30 L0,${-L}" fill="none" stroke="#4fa3cc" stroke-width="1.5"/>`;
+    if (t === 3) {
+      // eingravierte Ranken
+      s += `<path d="M-2,-30 q-4,6 0,12 M-2,-58 q-4,6 0,12 M-2,-86 q-4,6 0,12" fill="none" stroke="#b38a1c" stroke-width="1.6"/>`;
+    }
     if (t === 5) {
       s += `<path class="rune" d="M${-bw + 2},-12 L${-bw + 2},${-L} L0,${-L - 8} L${bw - 2},${-L} L${bw - 2},-12" fill="none" stroke="#9ff3ff" stroke-width="2.5"/>`;
-      for (let k = 0; k < 4; k++) s += `<path class="rune" d="M-2,${-30 - k * 24} L2,${-36 - k * 24} M-2,${-36 - k * 24} L2,${-30 - k * 24}" stroke="#9ff3ff" stroke-width="1.6"/>`;
+      for (let k = 0; k < 5; k++) s += `<path class="rune" d="M-3,${-30 - k * 22} L3,${-37 - k * 22} M-3,${-37 - k * 22} L3,${-30 - k * 22}" stroke="#9ff3ff" stroke-width="1.8"/>`;
+      for (let k = 0; k < 3; k++) s += `<circle class="funkeln" cx="${k % 2 ? 4 : -4}" cy="${-50 - k * 34}" r="1.6" fill="#fff" style="animation-delay:${k * 0.5}s"/>`;
     }
     // Parierstange: wird ausladender
-    if (t >= 3) {
-      s += `<path class="o" d="M${-gw},-4 Q${-gw - 4},-14 ${-gw + 2},-16 Q${-gw / 2},-8 0,-10 Q${gw / 2},-8 ${gw - 2},-16 Q${gw + 4},-14 ${gw},-4 Z" fill="${parier}"/>`;
+    if (t === 5) {
+      // Sichelförmig nach oben geschwungen
+      s += `<path class="o" d="M${-gw},-34 Q${-gw + 6},-4 0,-4 Q${gw - 6},-4 ${gw},-34 Q${gw - 14},-14 0,-14 Q${-gw + 14},-14 ${-gw},-34 Z" fill="${parier}"/>`;
+      s += `<path class="o rune" d="M0,-20 L3,-12 L11,-11 L5,-6 L7,2 L0,-2 L-7,2 L-5,-6 L-11,-11 L-3,-12 Z" fill="#9ff3ff"/>`;
+    } else if (t === 4) {
+      // Kristallsplitter
+      s += `<path class="o" d="M-4,-4 L${-gw},-24 L${-gw + 12},-4 Z M4,-4 L${gw},-24 L${gw - 12},-4 Z" fill="#86d8f2"/>`;
+      s += `<path class="o" d="M-6,-6 L${-gw + 8},-34 L-2,-12 Z M6,-6 L${gw - 8},-34 L2,-12 Z" fill="#dcf8ff"/>`;
+      s += `<rect class="o" x="-14" y="-10" width="28" height="9" rx="3" fill="${parier}"/>`;
+    } else if (t === 3) {
+      s += `<path class="o" d="M${-gw},-2 Q${-gw - 8},-18 ${-gw + 4},-24 Q${-gw / 2},-10 0,-12 Q${gw / 2},-10 ${gw - 4},-24 Q${gw + 8},-18 ${gw},-2 Z" fill="${parier}"/>`;
     } else {
       s += `<rect class="o" x="${-gw}" y="-9" width="${gw * 2}" height="${t < 0 ? 6 : 7}" rx="2" fill="${parier}"/>`;
     }
-    if (t >= 2) s += kreis(0, -6, t >= 4 ? 4.5 : 3.5, t === 2 ? '#5fc6ff' : t === 3 ? '#c04ce0' : t === 4 ? '#f07cff' : '#9ff3ff', t === 5 ? 'o rune' : 'o');
+    if (t >= 2 && t <= 4) s += kreis(0, -6, t >= 3 ? 4.5 : 3.5, t === 2 ? '#5fc6ff' : t === 3 ? '#c04ce0' : '#f07cff', t === 4 ? 'o rune' : 'o');
     // Griff und Knauf
     s += `<rect class="o" x="-3" y="-2" width="6" height="15" fill="${griff}"/>`;
-    s += kreis(0, 17, 4 + Math.max(0, t) * 0.4, parier);
+    if (t >= 3) s += `<path d="M-3,2 L3,5 M-3,7 L3,10" stroke="${parier}" stroke-width="1.6"/>`;
+    s += kreis(0, 17, 4 + Math.max(0, t) * 0.6, parier);
+    if (t === 5) s += kreis(0, 17, 2.5, '#9ff3ff', 'rune');
     return s;
   }
 
@@ -190,7 +225,7 @@
     s += `<rect class="o" x="0" y="-122" width="13" height="12" fill="${t >= 2 ? (t === 5 ? '#ffcf5a' : '#e0b23c') : '#b08a3e'}"/>`;
     // Beintaschen (ab Stahl)
     if (t >= 2) {
-      const lang = 14 + t * 2;
+      const lang = 14 + t * 2 + Math.max(0, t - 2) * 4;
       s += `<path class="o" d="M-27,-111 L-25,${-111 + lang} L-8,${-109 + lang} L-5,-111 Z" fill="${c.m}"/>`;
       s += `<path class="o" d="M4,-111 L6,${-109 + lang} L23,${-111 + lang} L26,-111 Z" fill="${c.d}"/>`;
       if (t >= 3) s += `<path d="M-25,${-115 + lang} L-8,${-113 + lang}" stroke="${c.t}" stroke-width="2.5"/>`;
@@ -201,18 +236,49 @@
   function schultern(t) {
     if (t < 1) return '';
     const c = mat(t);
-    const g = [0, 9, 12, 15, 18, 22][t];
+    const g = [0, 10, 14, 20, 25, 29][t];
     let s = '';
-    const platte = (x, y, k) => {
-      let p = `<ellipse class="o" cx="${x}" cy="${y}" rx="${g * k}" ry="${g * 0.72 * k}" fill="${c.m}"/>`;
-      if (t >= 3) p += `<ellipse class="o" cx="${x}" cy="${y + g * 0.5 * k}" rx="${g * 0.85 * k}" ry="${g * 0.45 * k}" fill="${c.d}"/>`;
-      if (t >= 2) p += `<path d="M${x - g * 0.8 * k},${y} Q${x},${y - g * 0.9 * k} ${x + g * 0.8 * k},${y}" fill="none" stroke="${t === 5 ? c.t : c.l}" stroke-width="2.5"/>`;
-      if (t === 4) p += `<path class="o" d="M${x - 3},${y - g * 0.6} L${x},${y - g * 1.5} L${x + 4},${y - g * 0.6} Z" fill="${c.l}"/>`;
-      if (t === 5) p += `<path class="o" d="M${x - 4},${y - g * 0.6 * k} L${x - 10 * k},${y - g * 1.4 * k} L${x + 4},${y - g * 0.7 * k} Z" fill="${c.t}"/>`;
+    // seite: +1 rechte Schulter (nach außen rechts), -1 linke
+    const platte = (x, y, k, seite) => {
+      const G = g * k;
+      const X = (dx) => (x + seite * dx).toFixed(1), Y = (dy) => (y + dy).toFixed(1);
+      let p = '';
+      // Aufbauten hinter der Kuppel
+      if (t === 3) {
+        p += `<path class="o" d="M${X(-G * 0.55)},${Y(-G * 0.25)} Q${X(G * 0.1)},${Y(-G * 1.35)} ${X(G * 1.1)},${Y(-G * 0.75)} L${X(G * 0.8)},${Y(-G * 0.15)} Z" fill="${c.d}"/>`;
+        p += `<path d="M${X(-G * 0.35)},${Y(-G * 0.45)} Q${X(G * 0.15)},${Y(-G * 1.15)} ${X(G * 0.9)},${Y(-G * 0.7)}" fill="none" stroke="${c.l}" stroke-width="2.5"/>`;
+      }
+      if (t === 4) {
+        [[-0.15, 1.75, -0.2], [0.35, 1.5, 0.15], [0.8, 1.1, 0.5]].forEach(([dx, h, schief]) => {
+          p += `<path class="o" d="M${X(G * dx - G * 0.2)},${Y(-G * 0.3)} L${X(G * (dx + schief))},${Y(-G * h)} L${X(G * dx + G * 0.22)},${Y(-G * 0.3)} Z" fill="${c.l}"/>`;
+          p += `<path d="M${X(G * dx)},${Y(-G * 0.35)} L${X(G * (dx + schief))},${Y(-G * h + 3)}" stroke="#fff" stroke-width="1.6" opacity=".85"/>`;
+        });
+      }
+      if (t === 5) {
+        p += `<path class="o" d="M${X(-G * 0.2)},${Y(-G * 0.35)} Q${X(G * 0.2)},${Y(-G * 1.7)} ${X(G * 1.25)},${Y(-G * 2.0)} Q${X(G * 0.75)},${Y(-G * 1.3)} ${X(G * 0.75)},${Y(-G * 0.25)} Z" fill="${c.d}"/>`;
+        p += `<path class="o" d="M${X(G * 0.55)},${Y(-G * 0.2)} Q${X(G * 0.9)},${Y(-G * 0.95)} ${X(G * 1.55)},${Y(-G * 1.05)} Q${X(G * 1.1)},${Y(-G * 0.6)} ${X(G * 1.0)},${Y(G * 0.05)} Z" fill="${c.d}"/>`;
+        p += `<path class="rune" d="M${X(-G * 0.05)},${Y(-G * 0.5)} Q${X(G * 0.3)},${Y(-G * 1.55)} ${X(G * 1.1)},${Y(-G * 1.85)}" fill="none" stroke="${c.g}" stroke-width="2.5" stroke-linecap="round"/>`;
+      }
+      // Lamellen unter der Kuppel
+      const lam = t >= 4 ? 3 : t >= 3 ? 2 : t >= 2 ? 1 : 0;
+      for (let i = lam; i >= 1; i--) {
+        p += `<ellipse class="o" cx="${X(G * 0.12 * i)}" cy="${Y(G * 0.34 * i)}" rx="${(G * (0.95 - 0.07 * i)).toFixed(1)}" ry="${(G * 0.42).toFixed(1)}" fill="${i % 2 ? c.d : c.m}"/>`;
+        if (t >= 3) p += `<path d="M${X(-G * 0.7 + G * 0.12 * i)},${Y(G * 0.34 * i + G * 0.2)} Q${X(G * 0.12 * i)},${Y(G * 0.34 * i + G * 0.5)} ${X(G * 0.8 + G * 0.12 * i)},${Y(G * 0.34 * i + G * 0.2)}" fill="none" stroke="${c.t}" stroke-width="2"/>`;
+      }
+      // Kuppel
+      p += `<ellipse class="o" cx="${x}" cy="${y}" rx="${G.toFixed(1)}" ry="${(G * 0.72).toFixed(1)}" fill="${c.m}"/>`;
+      p += `<path d="M${X(-G * 0.5)},${Y(-G * 0.35)} Q${X(-G * 0.1)},${Y(-G * 0.62)} ${X(G * 0.35)},${Y(-G * 0.5)}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>`;
+      if (t >= 2) p += `<path ${t === 5 ? 'class="rune" ' : ''}d="M${X(-G * 0.8)},${y} Q${x},${Y(-G * 0.9)} ${X(G * 0.8)},${y}" fill="none" stroke="${t === 5 ? c.t : c.l}" stroke-width="${t >= 3 ? 3.5 : 2.5}"/>`;
+      if (t >= 3) p += kreis(x, (y + G * 0.05).toFixed(1), (2.5 + t * 0.7).toFixed(1), c.g, t >= 4 ? 'o rune' : 'o');
       return p;
     };
-    s += platte(29, -190, 0.82);
-    s += platte(-31, -188, 1);
+    s += platte(30 + g * 0.35, -190 - g * 0.1, 0.82, 1);
+    s += platte(-31 - g * 0.4, -188 - g * 0.1, 1, -1);
+    // hoher Kragen ab Gold
+    if (t >= 3) {
+      s += `<path class="o" d="M-20,-206 Q3,-196 28,-206 L30,-194 Q3,-184 -22,-194 Z" fill="${c.d}"/>`;
+      s += `<path d="M-16,-199 Q3,-190 24,-199" fill="none" stroke="${t === 5 ? c.g : c.l}" stroke-width="2" ${t === 5 ? 'class="rune"' : ''}/>`;
+    }
     return s;
   }
 
@@ -283,18 +349,26 @@
     }
     if (t === 2) s += `<g class="busch"><path class="o" d="M2,-252 C-6,-282 -42,-284 -56,-256 C-40,-266 -18,-262 -4,-246 Z" fill="${c.t}"/></g>`;
     if (t === 3) {
-      s += `<path class="o" d="M-15,-238 C-34,-250 -44,-266 -40,-280 C-29,-268 -22,-256 -10,-247 Z" fill="#f4f1e6"/>`;
-      s += `<path class="o" d="M20,-240 C32,-250 38,-264 35,-274 C28,-264 23,-254 15,-248 Z" fill="#e4e0d2"/>`;
+      // große Flügel
+      s += `<path class="o" d="M-14,-236 C-44,-246 -66,-270 -64,-302 C-54,-286 -46,-282 -40,-284 C-42,-274 -38,-266 -30,-262 C-34,-256 -28,-250 -10,-246 Z" fill="#f4f1e6"/>`;
+      s += `<path d="M-24,-252 C-38,-260 -48,-272 -52,-286 M-20,-246 C-32,-250 -40,-258 -44,-266" fill="none" stroke="#c9c2ad" stroke-width="2"/>`;
+      s += `<path class="o" d="M20,-238 C40,-248 54,-268 52,-292 C44,-278 38,-276 34,-276 C34,-268 30,-260 16,-248 Z" fill="#e4e0d2"/>`;
     }
     if (t === 5) {
-      s += `<g class="busch"><path class="o" d="M2,-253 C-12,-304 -70,-306 -86,-252 C-62,-274 -28,-270 -6,-244 Z" fill="${c.g}"/><path d="M-2,-258 C-16,-290 -54,-292 -70,-262 C-50,-276 -26,-270 -8,-252 Z" fill="#fff" opacity=".45"/></g>`;
+      // Hörner und ein Kamm aus Sternenlicht
+      s += `<path class="o" d="M-14,-240 Q-50,-244 -62,-290 Q-44,-268 -12,-254 Z" fill="${c.t}"/>`;
+      s += `<path class="o" d="M20,-242 Q48,-252 52,-288 Q38,-266 16,-254 Z" fill="#e0a83a"/>`;
+      s += `<g class="busch"><path class="o" d="M-6,-252 C-16,-286 2,-300 -4,-334 C16,-306 26,-282 14,-252 Z" fill="${c.g}"/><path d="M0,-256 C-6,-280 4,-294 2,-316 C12,-296 16,-278 10,-256 Z" fill="#fff" opacity=".6"/></g>`;
     }
     s += kuppel + rand;
     if (t === 1) s += nase + kreis(-14, -226, 1.4, c.l, '') + kreis(20, -226, 1.4, c.l, '');
     if (t === 2) s += nase + `<path class="o" d="M-19,-226 L-19,-208 L-9,-205 L-8,-226 Z" fill="${c.m}"/>`;
     if (t === 3) s += nase + `<path d="M-14,-240 Q3,-250 20,-240" fill="none" stroke="${c.d}" stroke-width="2"/>` + kreis(12, -240, 3.5, c.g);
     if (t === 4) {
-      s += `<path class="o" d="M-8,-251 L-4,-276 L2,-252 Z" fill="${c.l}"/><path class="o" d="M0,-253 L7,-292 L14,-252 Z" fill="${c.l}"/><path class="o" d="M10,-251 L19,-274 L21,-248 Z" fill="${c.l}"/>`;
+      // Krone aus Kristallzacken
+      s += `<path class="o" d="M-18,-240 L-34,-272 L-10,-248 Z" fill="${c.d}"/><path class="o" d="M22,-242 L36,-270 L16,-250 Z" fill="${c.d}"/>`;
+      s += `<path class="o" d="M-10,-250 L-10,-290 L0,-252 Z" fill="${c.l}"/><path class="o" d="M-1,-253 L7,-318 L15,-252 Z" fill="${c.l}"/><path class="o" d="M11,-251 L22,-290 L22,-247 Z" fill="${c.l}"/>`;
+      s += `<path d="M6,-256 L7,-308 M-7,-254 L-9,-282" stroke="#fff" stroke-width="1.8" opacity=".85"/>`;
       s += nase + kreis(13, -240, 4, c.g, 'o rune');
     }
     if (t === 5) {
@@ -407,7 +481,7 @@
   };
 
   HK.grafik.schwert = function (t) {
-    return `<svg viewBox="-40 -150 80 180" xmlns="http://www.w3.org/2000/svg"><g transform="translate(0,6)">${schwertLokal(t)}</g></svg>`;
+    return `<svg viewBox="-50 -165 100 195" xmlns="http://www.w3.org/2000/svg"><g transform="translate(0,6)">${schwertLokal(t)}</g></svg>`;
   };
 
   // Ausschnitt des Helden für die Truhe, auf den Platz des neuen Gegenstands gezoomt
