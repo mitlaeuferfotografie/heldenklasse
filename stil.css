@@ -207,3 +207,24 @@ input[type=range] { width: 30vh; }
 .bosskarte .vorn p { font-size: 2.6vh; font-style: italic; margin: 0 0 1.5vh; }
 .bosskarte .vorn .sw { display: flex; align-items: center; gap: 1vh; background: #fff6dc; color: #1b1b22; font-weight: bold; font-size: 2.6vh; padding: 1vh 2vh; border-radius: 2vh; }
 .bosskarte .vorn .sw svg { width: 4.4vh; height: 4.4vh; }
+
+/* Rückschau in drei Takten */
+.rs-werte { display: flex; justify-content: space-around; margin: 1.4vh 0 1vh; animation: hk-hoch .6s cubic-bezier(.3, 1.6, .5, 1); }
+.rs-wert { display: flex; align-items: center; gap: .8vh; }
+.rs-wert svg { width: 5.4vh; height: 5.4vh; }
+.rs-wert b { font-family: "Arial Black", sans-serif; font-size: 4.6vh; }
+.rs-gross { display: flex; align-items: center; justify-content: center; gap: 2vh; font-family: "Arial Black", sans-serif; font-size: 5vh; color: #ffe27a; margin: 1vh 0; animation: hk-rein .4s ease-out; }
+.rs-gross.klein { font-family: "Trebuchet MS", sans-serif; font-size: 2.8vh; color: #fff6dc; }
+.rs-gross.treffer { color: #ff9a8a; font-size: 4vh; }
+.bonus-chip { font-family: "Arial Black", sans-serif; font-size: 3vh; color: #1b1b22; background: #9fe3ff; border: .4vh solid #1b1b22; border-radius: 3vh; padding: .6vh 2vh; }
+#rsDetails { font-size: 2.3vh; color: #cfeeff; text-align: center; line-height: 1.5; margin-bottom: 1vh; }
+#rsDetails .rot { color: #ffb0a0; }
+.rs-neu { text-align: center; font-size: 2.6vh; font-weight: bold; color: #9fe3ff; margin-top: .6vh; }
+
+/* Würfel-Ereignis während der Stunde */
+.wert-kachel.doppelt::after, .lk.doppelt::after { content: "×2"; position: absolute; top: -1.8vh; right: -1.8vh; font-family: "Arial Black", sans-serif; font-size: 2.2vh; background: #ffcf3a; border: .35vh solid #1b1b22; border-radius: 2vh; padding: .1vh .8vh; color: #1b1b22; }
+.lk.doppelt { animation: hk-doppelt 1.8s ease-in-out infinite; }
+@keyframes hk-doppelt { 50% { box-shadow: 0 0 0 .8vh #ffcf3a, 0 .5vh 0 rgba(0,0,0,.35); } }
+.wert-kachel.doppelt { box-shadow: 0 0 0 .5vh #ffcf3a, 0 .5vh 0 rgba(0,0,0,.3); }
+.wert-kachel.probe::after { content: "?"; position: absolute; top: -1.8vh; right: -1.4vh; width: 3.6vh; height: 3.6vh; display: flex; align-items: center; justify-content: center; font-family: "Arial Black", sans-serif; font-size: 2vh; background: #ddd; border: .35vh solid #1b1b22; border-radius: 50%; }
+.wert-kachel.probe.erfuellt::after { content: "✓"; background: #3aa35a; color: #fff; }

@@ -404,9 +404,9 @@
     setzeXP(g.level >= R.levelMax ? 1 : g.xp / L.levelKosten(g.level, g.stunden), false);
     const p = g.offeneStunde ? g.offeneStunde.punkte : L.leerePunkte();
     zeichneHeld(g, L.glanzStufe(p), true);
+    zeichneEreignis(g.offeneStunde && g.offeneStunde.ereignis);
     zeichneWerte(p);
     zeichneBoss(g);
-    zeichneEreignis(g.offeneStunde && g.offeneStunde.ereignis);
     $('#lehrerRand').classList.toggle('versteckt', modus !== 'stunde');
   }
 
@@ -429,7 +429,11 @@
   }
 
   function zeichneWerte(p) {
-    HK.WERTE.forEach((w) => { $(`.wert-kachel[data-wert="${w.id}"] b`).textContent = p[w.id]; });
+    HK.WERTE.forEach((w) => {
+      const k = $(`.wert-kachel[data-wert="${w.id}"]`);
+      $('b', k).textContent = p[w.id];
+      k.classList.toggle('erfuellt', p[w.id] > 0);
+    });
     const voll = L.summe(p) >= R.grundMax;
     let krone = $('#werte .krone');
     if (voll && !krone) {
@@ -456,7 +460,15 @@
     $('#bossBox').innerHTML = G.boss(g.boss.key);
   }
 
+  let ereignisJetzt = null;
   function zeichneEreignis(id) {
+    ereignisJetzt = HK.EREIGNISSE.find((e) => e.id === id) || null;
+    HK.WERTE.forEach((w) => {
+      const doppelt = !!ereignisJetzt && ereignisJetzt.wert === w.id;
+      $(`.lk[data-wert="${w.id}"]`).classList.toggle('doppelt', doppelt);
+      $(`.wert-kachel[data-wert="${w.id}"]`).classList.toggle('doppelt', doppelt);
+      $(`.wert-kachel[data-wert="${w.id}"]`).classList.toggle('probe', !!ereignisJetzt && ereignisJetzt.id === 'vier');
+    });
     const i = HK.EREIGNISSE.findIndex((e) => e.id === id);
     $('#ereignisBox').innerHTML = i < 0 ? '' : `<div class="ev"><div class="mini">${miniWuerfel(i + 1)}</div><div>${HK.EREIGNISSE[i].titel}</div></div>`;
   }
@@ -630,55 +642,42 @@
     $('#rsTitel').innerHTML = nachgeholt ? 'Rückschau<small>der letzten Stunde</small>' : 'Rückschau';
     $('#rsSkip').classList.remove('versteckt');
     const liste = $('#rsListe');
-    liste.innerHTML = '';
     $('#rsFuss').innerHTML = '';
-    const zeile = (cls, icon, text, zahl = '') => {
-      const d = document.createElement('div');
-      d.className = 'rs-zeile ' + cls;
-      d.innerHTML = `${icon || ''}<span>${text}</span><span class="zahl">${zahl}</span>`;
-      liste.appendChild(d);
-      liste.scrollTop = liste.scrollHeight;
-      return d;
-    };
+    const p = stunde.punkte;
 
-    // 1. Werte zählen nacheinander hoch
-    for (const w of HK.WERTE) {
-      const n = stunde.punkte[w.id];
-      const z = $('.zahl', zeile('', G.symbol(w.id, w.farbe), w.name, 0));
-      for (let i = 1; i <= n; i++) { await pause(150); z.textContent = i; HK.klang.zaehl(); }
-      await pause(220);
-    }
-    if (erg.grund === 0) zeile('hinweis', '', 'Heute gab es noch keine Punkte. Nächstes Mal schafft ihr das!');
-    else if (erg.grund >= R.grundMax) zeile('hinweis', '', `Das Maximum von ${R.grundMax} Punkten geschafft!`);
+    // Takt 1: Punkte auf einen Blick, Boni in einer Zeile (Details auf Tipp)
+    const details = [];
+    erg.boni.forEach((b) => details.push(`<div>+${b.n} ${b.text}</div>`));
+    if (erg.bonusGekappt) details.push(`<div>Höchstens +${R.bonusMax} Bonus pro Stunde</div>`);
+    erg.schaden.forEach((x) => details.push(`<div class="rot">+${x.n} Schaden: ${x.text}</div>`));
+    liste.innerHTML =
+      `<div class="rs-werte">${HK.WERTE.map((w) => `<div class="rs-wert">${G.symbol(w.id, w.farbe)}<b>${p[w.id]}</b></div>`).join('')}</div>` +
+      (erg.grund === 0
+        ? `<div class="rs-gross klein">Heute noch keine Punkte. Nächstes Mal schafft ihr das!</div>`
+        : `<div class="rs-gross"><span>${erg.grund} Punkte</span>` +
+          (erg.bonus > 0 ? `<button class="bonus-chip" id="rsBonus">+${erg.bonus} Bonus</button>` : '') +
+          `</div>`) +
+      `<div id="rsDetails" class="versteckt">${details.join('')}</div>` +
+      `<div class="rs-gross treffer versteckt" id="rsTreffer"></div>`;
+    const chip = $('#rsBonus');
+    if (chip) chip.onclick = () => $('#rsDetails').classList.toggle('versteckt');
+    HK.klang.zaehl();
+    await pause(2200);
 
-    // 2. Boni (erst hier, nicht während der Stunde)
-    for (const b of erg.boni) {
-      await pause(420);
-      zeile('bonus', b.wert ? G.symbol(b.wert, HK.wert(b.wert).farbe) : '', b.text, '+' + b.n);
-      HK.klang.zaehl();
-    }
-    if (erg.bonusGekappt) { await pause(300); zeile('hinweis', '', `Höchstens +${R.bonusMax} Bonus pro Stunde`); }
-    await pause(400);
-    if (erg.grund > 0) zeile('summe', '', 'Erfahrung für den Helden', erg.xp + ' XP');
-    await pause(600);
-
-    // 3. Angriff auf den Boss
+    // Takt 2: ein Angriff auf den Boss
     if (bossVorher && erg.schadenGesamt > 0) {
-      for (const s of erg.schaden) {
-        await pause(350);
-        zeile('schaden', s.wert ? G.symbol(s.wert, HK.wert(s.wert).farbe) : '', s.text, '+' + s.n);
-      }
-      await pause(300);
       panel.style.opacity = '.3';
       await angriff(erg.schadenGesamt);
       $('#bossFuell').style.width = ((g.boss ? g.boss.leben : 0) / bossVorher.max) * 100 + '%';
       panel.style.opacity = '';
-      zeile('schaden', '', `Schaden am ${HK.BOSSE[bossVorher.key].name}`, erg.schadenGesamt);
-      await pause(900);
+      const t = $('#rsTreffer');
+      t.textContent = `Treffer! ${erg.schadenGesamt} Schaden`;
+      t.classList.remove('versteckt');
+      await pause(1100);
       if (res.bossBesiegt) await sieg(res.bossKey);
     }
 
-    // 4. Der Glanz fließt in den XP-Balken
+    // Takt 3: Der Glanz fließt in den XP-Balken
     if (erg.xp > 0) await glanzInXp(g, res);
     else zeichneHeld(g, 0);
 
@@ -699,7 +698,7 @@
 
     // 6. Abschluss mit Heldencode
     $('#rsSkip').classList.add('versteckt');
-    if (neu.length) zeile('bonus', '', 'Neu angelegt: ' + neu.map((i) => esc(i.name)).join(', '));
+    if (neu.length) liste.insertAdjacentHTML('beforeend', `<div class="rs-neu">Neu: ${neu.map((i) => esc(i.name)).join(', ')}</div>`);
     const knoepfe = nachgeholt
       ? `<button class="knopf blau" data-x="weiter">Weiter</button>`
       : `<button class="knopf zweit" data-x="sperren">Sperren</button><button class="knopf blau" data-x="menu">Nächste Gruppe</button>`;
