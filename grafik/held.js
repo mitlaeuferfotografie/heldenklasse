@@ -120,11 +120,11 @@
   /* ---------- Schwert (Hände) ---------- */
   // lokal: Griffmitte im Ursprung, Klinge zeigt nach oben (negativ y)
   function schwertLokal(t) {
-    const L = [100, 108, 116, 124, 132, 138, 142][t + 1];
-    const bw = [8, 9, 10, 11, 13, 16, 18][t + 1] / 2;
-    const gw = [12, 16, 18, 22, 30, 34, 40][t + 1];
-    const klinge = ['#b07a4c', '#c3c8d0', '#c9ced8', '#e8f1fb', '#fff6dc', '#c8f4ff', '#2a2456'][t + 1];
-    const parier = ['#7a5230', '#5b5f6b', '#4f5360', '#2f55a8', '#e0b23c', '#5a3aa8', '#ffcf5a'][t + 1];
+    const L = [80, 94, 110, 118, 124, 132, 142][t + 1];
+    const bw = [12, 13, 9, 10, 11, 14, 18][t + 1] / 2;
+    const gw = [14, 11, 20, 22, 26, 34, 40][t + 1];
+    const klinge = ['#c08a58', '#a9a196', '#c9ced8', '#e8f1fb', '#fff6dc', '#c8f4ff', '#2a2456'][t + 1];
+    const parier = ['#8a5a30', '#6b4426', '#4f5360', '#2f55a8', '#e0b23c', '#5a3aa8', '#ffcf5a'][t + 1];
     const griff = ['#7a5230', '#3b2a1a', '#3b2a1a', '#2b1f3d', '#5a1a1a', '#2b1f3d', '#120e30'][t + 1];
     let s = '';
     // Leuchten hinter der Klinge
@@ -141,10 +141,23 @@
       }
       s += `<path class="o" d="M${-bw},-8${re} L${bw},${-L} L0,${-L - 18} L${-bw},${-L}${li} Z" fill="${klinge}"/>`;
       s += `<path d="M0,-10 L${bw},-34 L0,${-L} L${-bw},-58 Z" fill="#fff" opacity=".6"/><path d="M0,-10 L0,${-L - 14}" stroke="#4fa3cc" stroke-width="1.6"/>`;
+    } else if (t === 0) {
+      s += `<path class="o" d="M${-bw},-8 Q${-bw - 3},${-L * 0.6} ${-bw + 1},${-L} L0,${-L - 14} L${bw - 1},${-L} Q${bw + 3},${-L * 0.6} ${bw},-8 Z" fill="${klinge}"/>`;
     } else {
       const spitze = t < 0 ? `Q0,${-L - 8} ${-bw},${-L}` : `L0,${-L - (t >= 3 ? 16 : 12)} L${-bw},${-L}`;
       s += `<path class="o" d="M${-bw},-8 L${bw},-8 L${bw},${-L} ${spitze} Z" fill="${klinge}"/>`;
     }
+    if (t === -1) {
+      // Holzmaserung und Astloch
+      s += `<path d="M-2,-14 Q-4,${-L * 0.5} -1,${-L + 4} M3,-20 Q5,${-L * 0.45} 2,${-L + 14}" fill="none" stroke="#8a5a30" stroke-width="1.6" opacity=".8"/>`;
+      s += `<ellipse cx="1" cy="${-L * 0.55}" rx="2" ry="3" fill="#8a5a30"/>`;
+    }
+    if (t === 0) {
+      // Scharten in der Klinge
+      s += `<path d="M${bw + 1.5},${-L * 0.35} l-3,2 l3,2 M${-bw - 1.5},${-L * 0.65} l3,2 l-3,2" fill="${klinge}" stroke="${OL}" stroke-width="1.5"/>`;
+    }
+    if (t === 1) s += `<path d="M-1.2,-14 L1.2,-14 L1.2,${-L + 6} L-1.2,${-L + 6} Z" fill="#5f6470"/>`;
+    if (t === 2) s += `<path d="M${-bw + 2},-14 L${-bw + 2},${-L + 4}" stroke="#fff" stroke-width="2" opacity=".9"/>`;
     if (t >= 0 && t <= 3) s += `<path d="M1,-12 L${bw},-12 L${bw},${-L} L1,${-L - 6} Z" fill="#000" opacity=".12"/>`;
     if (t >= 2 && t <= 3) s += `<path d="M-1,-14 L1,-14 L1,${-L + 10} L-1,${-L + 10} Z" fill="${t === 2 ? '#5fc6ff' : '#e0b23c'}"/>`;
     if (t === 3) {
@@ -168,13 +181,24 @@
       s += `<rect class="o" x="-14" y="-10" width="28" height="9" rx="3" fill="${parier}"/>`;
     } else if (t === 3) {
       s += `<path class="o" d="M${-gw},-2 Q${-gw - 8},-18 ${-gw + 4},-24 Q${-gw / 2},-10 0,-12 Q${gw / 2},-10 ${gw - 4},-24 Q${gw + 8},-18 ${gw},-2 Z" fill="${parier}"/>`;
+    } else if (t === 2) {
+      // nach unten geschwungene Enden
+      s += `<path class="o" d="M${-gw},2 Q${-gw + 2},-10 -6,-10 L6,-10 Q${gw - 2},-10 ${gw},2 Q${gw - 6},-3 6,-3 L-6,-3 Q${-gw + 6},-3 ${-gw},2 Z" fill="${parier}"/>`;
+    } else if (t === 1) {
+      s += `<rect class="o" x="${-gw}" y="-9" width="${gw * 2}" height="7" rx="2" fill="${parier}"/>`;
+      s += kreis(-gw - 2, -5.5, 4, parier) + kreis(gw + 2, -5.5, 4, parier);
+    } else if (t === 0) {
+      s += `<rect class="o" x="${-gw}" y="-10" width="${gw * 2}" height="9" rx="4" fill="${parier}"/>`;
     } else {
-      s += `<rect class="o" x="${-gw}" y="-9" width="${gw * 2}" height="${t < 0 ? 6 : 7}" rx="2" fill="${parier}"/>`;
+      // Holz, mit Schnur zusammengebunden
+      s += `<rect class="o" x="${-gw}" y="-10" width="${gw * 2}" height="8" rx="3" fill="${parier}"/>`;
+      s += `<path d="M-4,-10 L4,-2 M4,-10 L-4,-2" stroke="#e8d4a8" stroke-width="2"/>`;
     }
     if (t >= 2 && t <= 4) s += kreis(0, -6, t >= 3 ? 4.5 : 3.5, t === 2 ? '#5fc6ff' : t === 3 ? '#c04ce0' : '#f07cff', t === 4 ? 'o rune' : 'o');
     // Griff und Knauf
     s += `<rect class="o" x="-3" y="-2" width="6" height="15" fill="${griff}"/>`;
     if (t >= 3) s += `<path d="M-3,2 L3,5 M-3,7 L3,10" stroke="${parier}" stroke-width="1.6"/>`;
+    if (t <= 0) s += `<path d="M-3,1 L3,3 M-3,5 L3,7 M-3,9 L3,11" stroke="${t < 0 ? '#e8d4a8' : '#a87a4a'}" stroke-width="1.6"/>`;
     s += kreis(0, 17, 4 + Math.max(0, t) * 0.6, parier);
     if (t === 5) s += kreis(0, 17, 2.5, '#9ff3ff', 'rune');
     return s;
