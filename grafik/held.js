@@ -1,0 +1,428 @@
+/* Heldenklasse – Ritter als Puppe aus Ebenen.
+   Koordinaten: Ursprung (0,0) zwischen den Füßen, y nach oben negativ.
+   Jeder Platz (Kopf, Brust, Beine, Füße, Hände, Begleiter) hat Stufe -1 (nichts) bis 5.
+   Die Stufen folgen festen Regeln: Material -> Umriss -> Details -> Effekte (nur Stufe 5).
+   Diese Datei kann später durch gezeichnete Grafiken ersetzt werden, solange
+   HK.grafik.held(), HK.grafik.schwert() und HK.grafik.itemVorschau() erhalten bleiben. */
+(function () {
+  const HK = (window.HK = window.HK || {});
+  HK.grafik = HK.grafik || {};
+  const OL = '#1b1b22';
+
+  // Materialien in steigender Stufe
+  const MAT = [
+    { m: '#8b5a33', d: '#6b4426', l: '#b07a4c', t: '#3b2a1a', g: '#c9853a' }, // 0 Leder
+    { m: '#8a8f9b', d: '#666c78', l: '#b4b9c3', t: '#4f5360', g: '#9aa1ad' }, // 1 Eisen
+    { m: '#c9d3e1', d: '#97a3b6', l: '#eef3f9', t: '#2f55a8', g: '#5fc6ff' }, // 2 Stahl
+    { m: '#e0b23c', d: '#b38a1c', l: '#f7dc7f', t: '#7a2a8c', g: '#c04ce0' }, // 3 Gold
+    { m: '#86d8f2', d: '#4fa3cc', l: '#dcf8ff', t: '#5a3aa8', g: '#f07cff' }, // 4 Kristall
+    { m: '#3d3378', d: '#251d52', l: '#7a6cd0', t: '#ffcf5a', g: '#9ff3ff' }, // 5 Sternenmetall
+  ];
+  const BASIS = { m: '#d8c9a3', d: '#b3a079', l: '#efe4c8', t: '#6b4426', g: '#b08a3e' };
+  const HAUT = [
+    { m: '#f1c7a5', d: '#d6a47f' },
+    { m: '#d9a073', d: '#b98055' },
+    { m: '#9a6440', d: '#7a4a2c' },
+  ];
+  const HAAR = ['#4a3020', '#b8612a', '#e2c15a', '#1e1c24'];
+  HK.grafik.HAUT = HAUT;
+  HK.grafik.HAAR = HAAR;
+
+  const mat = (t) => (t < 0 ? BASIS : MAT[t]);
+
+  function glied(d, farbe, w) {
+    return (
+      `<path d="${d}" fill="none" stroke="${OL}" stroke-width="${w + 6}" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="${d}" fill="none" stroke="${farbe}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
+    );
+  }
+  const kreis = (x, y, r, f, cls = 'o') => `<circle class="${cls}" cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+
+  /* ---------- Umhang (gehört zur Brust) ---------- */
+  function umhang(t) {
+    const i = t + 1; // 0..6
+    const farbe = ['#7a4a30', '#a33a2e', '#a33a2e', '#2f55a8', '#6a2a8c', '#2f7fb8', '#1f1848'][i];
+    const dunkel = ['#5a3420', '#7a2820', '#7a2820', '#203d7e', '#4a1a66', '#1f5a88', '#120e30'][i];
+    const L = [0.55, 0.7, 0.8, 0.95, 1.05, 1.12, 1.22][i] * 168;
+    const W = [0.8, 0.88, 0.95, 1.05, 1.12, 1.2, 1.32][i];
+    const y0 = -194, yb = y0 + L, dx = -8;
+    const X = (x) => (x + dx).toFixed(1);
+    const unten = `Q${X(-40 * W)},${yb - 12} ${X(-22 * W)},${yb - 2} Q${X(-4 * W)},${yb - 14} ${X(14 * W)},${yb - 2} Q${X(32 * W)},${yb - 14} ${X(50 * W)},${yb}`;
+    let s = `<g class="umhang">`;
+    s += `<path class="o" d="M${X(-30)},${y0} C${X(-46 * W)},${y0 + L * 0.35} ${X(-56 * W)},${y0 + L * 0.7} ${X(-62 * W)},${yb} ${unten} C${X(46 * W)},${y0 + L * 0.6} ${X(40)},${y0 + L * 0.3} ${X(28)},${y0} Z" fill="${farbe}"/>`;
+    s += `<path d="M${X(-26)},${y0 + 10} C${X(-40 * W)},${y0 + L * 0.4} ${X(-48 * W)},${y0 + L * 0.7} ${X(-52 * W)},${yb - 8} Q${X(-44 * W)},${yb - 12} ${X(-36 * W)},${yb - 8} C${X(-34 * W)},${y0 + L * 0.6} ${X(-26)},${y0 + L * 0.35} ${X(-16)},${y0 + 10} Z" fill="${dunkel}"/>`;
+    if (i >= 3) {
+      const saum = i === 6 ? '#ffcf5a' : i === 5 ? '#dcf8ff' : '#e0b23c';
+      s += `<path d="M${X(-62 * W)},${yb} ${unten}" fill="none" stroke="${saum}" stroke-width="${i >= 5 ? 4 : 3}"/>`;
+    }
+    if (i === 6) {
+      // Sternenumhang: Sterne und rauchiger Saum
+      for (let k = 0; k < 7; k++) {
+        const sx = -40 + k * 13 + (k % 2) * 4, sy = y0 + 40 + ((k * 37) % (L - 60));
+        s += `<circle class="funkeln" cx="${X(sx * W * 0.8)}" cy="${sy}" r="${1.4 + (k % 3) * 0.5}" fill="#dfe6ff" style="animation-delay:${k * 0.4}s"/>`;
+      }
+      s += `<g class="rauch"><ellipse cx="${X(-44 * W)}" cy="${yb + 4}" rx="16" ry="6" fill="#3d3378" opacity=".55"/><ellipse cx="${X(-6 * W)}" cy="${yb + 6}" rx="18" ry="6" fill="#3d3378" opacity=".45"/><ellipse cx="${X(34 * W)}" cy="${yb + 4}" rx="16" ry="5" fill="#3d3378" opacity=".5"/></g>`;
+    }
+    return s + `</g>`;
+  }
+
+  /* ---------- Beine ---------- */
+  function beine(t) {
+    const c = t < 0 ? { m: '#5b4a3a', d: '#463829', l: '#6f5c49' } : mat(t);
+    let s = glied('M13,-112 L22,-62 L32,-18', t < 0 ? '#4c3d30' : c.d, 14);
+    s += glied('M-13,-112 L-24,-60 L-36,-18', c.m, 15);
+    if (t === 0) s += kreis(-24, -60, 6, c.d) + kreis(22, -62, 5, c.d);
+    if (t >= 1) {
+      const r = 7 + t * 0.9;
+      s += `<ellipse class="o" cx="22" cy="-62" rx="${r * 0.8}" ry="${r * 0.75}" fill="${c.l}"/>`;
+      s += `<ellipse class="o" cx="-24" cy="-60" rx="${r}" ry="${r * 0.85}" fill="${c.l}"/>`;
+      if (t >= 2) s += kreis(-24, -60, 2.6 + t * 0.3, c.t, t === 5 ? 'o rune' : 'o');
+      if (t >= 3) {
+        // Schienbeinplatten mit Verzierung
+        s += `<path d="M-27,-48 L-34,-24" stroke="${c.d}" stroke-width="3" stroke-linecap="round"/>`;
+      }
+    }
+    return s;
+  }
+
+  /* ---------- Füße ---------- */
+  function stiefel(t) {
+    if (t < 0) {
+      return (
+        `<path class="o" d="M24,-2 L25,-17 L40,-17 L50,-7 L53,-2 Z" fill="#3b2a1a"/>` +
+        `<path class="o" d="M-46,-2 L-45,-17 L-29,-18 L-19,-7 L-15,-2 Z" fill="#4a3424"/>`
+      );
+    }
+    const c = mat(t);
+    const h = 26 + t * 1.5;
+    const flare = t * 1.2;
+    const fuss = (x, gross) => {
+      const k = gross ? 1 : 0.92;
+      const a = x - 10 * k, b = x + 7 * k;
+      let s = `<path class="o" d="M${a},-2 L${a + 1},${-h} L${b},${-h} L${b + 2},-14 L${b + 13 * k},-7 L${b + 15 * k},-2 Z" fill="${gross ? c.m : c.d}"/>`;
+      s += `<path d="M${a},-2 L${b + 15 * k},-2 L${b + 14 * k},-6 L${a},-6 Z" fill="${OL}" opacity=".55"/>`;
+      // Stulpe wird mit jeder Stufe ausladender
+      s += `<path class="o" d="M${a - 1 - flare},${-h - 4 - flare} L${b + 1 + flare},${-h - 4 - flare} L${b + 1},${-h + 4} L${a},${-h + 4} Z" fill="${t >= 2 ? c.t : c.l}"/>`;
+      if (t >= 1) s += kreis(b + 8 * k, -9, 1.6, c.l, '');
+      if (t >= 3) s += `<path d="M${a + 3},${-h + 10} L${b - 1},${-h + 10}" stroke="${c.l}" stroke-width="2.5"/>`;
+      if (t === 4) s += `<path class="o" d="M${a - 2},${-h - 6} L${a - 8},${-h - 16} L${a + 4},${-h - 6} Z" fill="${c.l}"/>`;
+      if (t === 5) s += `<path class="o rune" d="M${a},${-h + 2} C${a - 12},${-h - 4} ${a - 18},${-h + 6} ${a - 20},${-h + 14} C${a - 12},${-h + 10} ${a - 6},${-h + 12} ${a},${-h + 10} Z" fill="${c.g}"/>`;
+      return s;
+    };
+    return fuss(33, false) + fuss(-35, true);
+  }
+
+  /* ---------- Schwert (Hände) ---------- */
+  // lokal: Griffmitte im Ursprung, Klinge zeigt nach oben (negativ y)
+  function schwertLokal(t) {
+    const L = [100, 108, 116, 122, 126, 128, 132][t + 1];
+    const bw = [8, 9, 10, 11, 12, 14, 15][t + 1] / 2;
+    const gw = [12, 16, 18, 22, 26, 28, 32][t + 1];
+    const klinge = ['#b07a4c', '#c3c8d0', '#c9ced8', '#e8f1fb', '#fff6dc', '#c8f4ff', '#2a2456'][t + 1];
+    const parier = ['#7a5230', '#5b5f6b', '#4f5360', '#2f55a8', '#e0b23c', '#5a3aa8', '#ffcf5a'][t + 1];
+    const griff = ['#7a5230', '#3b2a1a', '#3b2a1a', '#2b1f3d', '#5a1a1a', '#2b1f3d', '#120e30'][t + 1];
+    let s = '';
+    // Klinge
+    const spitze = t < 0 ? `Q0,${-L - 8} ${-bw},${-L}` : `L0,${-L - 12} L${-bw},${-L}`;
+    s += `<path class="o" d="M${-bw},-8 L${bw},-8 L${bw},${-L} ${t < 0 ? `Q0,${-L - 8} ${-bw},${-L}` : `L0,${-L - 12} L${-bw},${-L}`} Z" fill="${klinge}"/>`;
+    if (t >= 0 && t !== 4 && t !== 5) s += `<path d="M1,-12 L${bw},-12 L${bw},${-L} L1,${-L - 6} Z" fill="#000" opacity=".12"/>`;
+    if (t >= 2 && t <= 3) s += `<path d="M-1,-14 L1,-14 L1,${-L + 10} L-1,${-L + 10} Z" fill="${t === 2 ? '#5fc6ff' : '#e0b23c'}"/>`;
+    if (t === 4) s += `<path d="M0,-10 L${bw},-30 L0,${-L} L${-bw},-50 Z" fill="#fff" opacity=".55"/><path d="M0,-10 L${bw},-30 L0,${-L}" fill="none" stroke="#4fa3cc" stroke-width="1.5"/>`;
+    if (t === 5) {
+      s += `<path class="rune" d="M${-bw + 2},-12 L${-bw + 2},${-L} L0,${-L - 8} L${bw - 2},${-L} L${bw - 2},-12" fill="none" stroke="#9ff3ff" stroke-width="2.5"/>`;
+      for (let k = 0; k < 4; k++) s += `<path class="rune" d="M-2,${-30 - k * 24} L2,${-36 - k * 24} M-2,${-36 - k * 24} L2,${-30 - k * 24}" stroke="#9ff3ff" stroke-width="1.6"/>`;
+    }
+    // Parierstange: wird ausladender
+    if (t >= 3) {
+      s += `<path class="o" d="M${-gw},-4 Q${-gw - 4},-14 ${-gw + 2},-16 Q${-gw / 2},-8 0,-10 Q${gw / 2},-8 ${gw - 2},-16 Q${gw + 4},-14 ${gw},-4 Z" fill="${parier}"/>`;
+    } else {
+      s += `<rect class="o" x="${-gw}" y="-9" width="${gw * 2}" height="${t < 0 ? 6 : 7}" rx="2" fill="${parier}"/>`;
+    }
+    if (t >= 2) s += kreis(0, -6, t >= 4 ? 4.5 : 3.5, t === 2 ? '#5fc6ff' : t === 3 ? '#c04ce0' : t === 4 ? '#f07cff' : '#9ff3ff', t === 5 ? 'o rune' : 'o');
+    // Griff und Knauf
+    s += `<rect class="o" x="-3" y="-2" width="6" height="15" fill="${griff}"/>`;
+    s += kreis(0, 17, 4 + Math.max(0, t) * 0.4, parier);
+    return s;
+  }
+
+  /* ---------- Rumpf (Brust) ---------- */
+  function rumpf(t) {
+    const c = mat(t);
+    let s = '';
+    s += `<path class="o" d="M-31,-194 L-19,-197 L-17,-110 L-27,-110 Z" fill="${c.d}"/>`;
+    s += `<path class="o" d="M-19,-197 L31,-197 L27,-110 L-17,-110 Z" fill="${c.m}"/>`;
+    s += `<path d="M-13,-192 L-5,-192 L-5,-116 L-12,-116 Z" fill="${c.l}" opacity="${t >= 4 ? 0.8 : 0.45}"/>`;
+    if (t < 0) {
+      s += `<path class="o" d="M-2,-197 L6,-184 L14,-197 Z" fill="#e3ad86"/>`;
+      s += `<path d="M10,-180 Q16,-150 12,-124" fill="none" stroke="${c.d}" stroke-width="2.5"/>`;
+    } else if (t === 0) {
+      s += `<path d="M6,-190 L6,-126" stroke="${c.t}" stroke-width="2"/>`;
+      s += `<path d="M1,-186 L11,-178 M11,-186 L1,-178 M1,-174 L11,-166 M11,-174 L1,-166 M1,-162 L11,-154 M11,-162 L1,-154" stroke="#e8d4a8" stroke-width="2"/>`;
+    } else if (t === 1) {
+      let k = '';
+      for (let y = -188; y <= -128; y += 8) {
+        k += `M-16,${y}`;
+        for (let x = 0; x < 9; x++) k += ' q2.5,3.5 5,0';
+      }
+      s += `<path d="${k}" fill="none" stroke="${c.d}" stroke-width="1.6"/>`;
+    } else {
+      s += `<path d="M-17,-152 L28,-152 M-17,-135 L27,-135" stroke="${OL}" stroke-width="2.5"/>`;
+      if (t === 2) {
+        s += `<path class="o" d="M6,-184 L15,-170 L6,-156 L-3,-170 Z" fill="${c.t}"/>`;
+        s += kreis(-12, -188, 1.8, c.d, '') + kreis(24, -188, 1.8, c.d, '') + kreis(-12, -143, 1.8, c.d, '') + kreis(23, -143, 1.8, c.d, '');
+      }
+      if (t === 3) {
+        s += `<path d="M-12,-186 Q-4,-176 -10,-164 M24,-186 Q16,-176 22,-164" fill="none" stroke="${c.d}" stroke-width="2.5"/>`;
+        s += `<path class="o" d="M6,-186 L16,-170 L6,-154 L-4,-170 Z" fill="${c.l}"/>` + `<ellipse class="o" cx="6" cy="-170" rx="5" ry="7" fill="${c.g}"/>`;
+      }
+      if (t === 4) {
+        s += `<path d="M-17,-197 L6,-170 L31,-197 Z" fill="${c.l}" opacity=".7"/><path d="M-17,-152 L6,-170 L28,-152 Z" fill="${c.d}" opacity=".5"/>`;
+        s += `<path class="o" d="M6,-186 L17,-170 L6,-150 L-5,-170 Z" fill="${c.g}"/><path d="M6,-184 L11,-172 L6,-170 Z" fill="#fff" opacity=".7"/>`;
+      }
+      if (t === 5) {
+        s += `<path d="M-17,-196 L-17,-112 M27,-112 L31,-196" stroke="${c.t}" stroke-width="3"/>`;
+        s += `<path class="o rune" d="M6,-188 L9,-176 L21,-174 L11,-167 L14,-155 L6,-162 L-2,-155 L1,-167 L-9,-174 L3,-176 Z" fill="${c.t}"/>`;
+      }
+    }
+    // Gürtel
+    const guertel = t >= 3 ? c.t : '#3b2a1a';
+    s += `<rect class="o" x="-29" y="-121" width="58" height="10" fill="${guertel}"/>`;
+    s += `<rect class="o" x="0" y="-122" width="13" height="12" fill="${t >= 2 ? (t === 5 ? '#ffcf5a' : '#e0b23c') : '#b08a3e'}"/>`;
+    // Beintaschen (ab Stahl)
+    if (t >= 2) {
+      const lang = 14 + t * 2;
+      s += `<path class="o" d="M-27,-111 L-25,${-111 + lang} L-8,${-109 + lang} L-5,-111 Z" fill="${c.m}"/>`;
+      s += `<path class="o" d="M4,-111 L6,${-109 + lang} L23,${-111 + lang} L26,-111 Z" fill="${c.d}"/>`;
+      if (t >= 3) s += `<path d="M-25,${-115 + lang} L-8,${-113 + lang}" stroke="${c.t}" stroke-width="2.5"/>`;
+    }
+    return s;
+  }
+
+  function schultern(t) {
+    if (t < 1) return '';
+    const c = mat(t);
+    const g = [0, 9, 12, 15, 18, 22][t];
+    let s = '';
+    const platte = (x, y, k) => {
+      let p = `<ellipse class="o" cx="${x}" cy="${y}" rx="${g * k}" ry="${g * 0.72 * k}" fill="${c.m}"/>`;
+      if (t >= 3) p += `<ellipse class="o" cx="${x}" cy="${y + g * 0.5 * k}" rx="${g * 0.85 * k}" ry="${g * 0.45 * k}" fill="${c.d}"/>`;
+      if (t >= 2) p += `<path d="M${x - g * 0.8 * k},${y} Q${x},${y - g * 0.9 * k} ${x + g * 0.8 * k},${y}" fill="none" stroke="${t === 5 ? c.t : c.l}" stroke-width="2.5"/>`;
+      if (t === 4) p += `<path class="o" d="M${x - 3},${y - g * 0.6} L${x},${y - g * 1.5} L${x + 4},${y - g * 0.6} Z" fill="${c.l}"/>`;
+      if (t === 5) p += `<path class="o" d="M${x - 4},${y - g * 0.6 * k} L${x - 10 * k},${y - g * 1.4 * k} L${x + 4},${y - g * 0.7 * k} Z" fill="${c.t}"/>`;
+      return p;
+    };
+    s += platte(29, -190, 0.82);
+    s += platte(-31, -188, 1);
+    return s;
+  }
+
+  /* ---------- Arme ---------- */
+  function arme(t, pose, haut, schwertT) {
+    const c = mat(t);
+    const aermel = t < 0 ? BASIS.m : c.m;
+    const hand = t <= 0 ? haut.m : c.l;
+    let s = '';
+    const sw = (tr) => (schwertT >= -1 ? `<g transform="${tr}">${schwertLokal(schwertT)}</g>` : '');
+    if (pose === 'triumph') {
+      s += glied('M27,-190 L42,-226 L35,-260', t < 0 ? BASIS.d : c.d, 12);
+      s += sw('translate(35,-263) rotate(-6)');
+      s += kreis(35, -262, 7.5, hand);
+      s += glied('M-29,-188 Q-62,-156 -27,-124', aermel, 13);
+      s += kreis(-25, -124, 7.5, hand);
+    } else {
+      s += sw('translate(6,-141) rotate(180)');
+      s += glied('M27,-188 Q44,-162 14,-142', t < 0 ? BASIS.d : c.d, 12);
+      s += glied('M-29,-188 Q-46,-158 -3,-142', aermel, 13);
+      s += kreis(13, -142, 7, hand) + kreis(-2, -142, 7, hand);
+    }
+    return s;
+  }
+
+  /* ---------- Kopf ---------- */
+  function kopf(look, t, pose) {
+    const haut = HAUT[look.haut] || HAUT[0];
+    const haar = HAAR[look.haar] || HAAR[0];
+    let s = '<g class="kopf-g">';
+    // Haare hinten (wehen)
+    if (look.geschlecht === 'heldin') {
+      s += `<path class="o haar" d="M-10,-240 Q-32,-228 -30,-198 Q-29,-180 -40,-164 Q-20,-168 -13,-186 Q-6,-204 -2,-230 Z" fill="${haar}"/>`;
+    } else {
+      s += `<path class="o haar" d="M-12,-238 Q-26,-234 -28,-222 Q-20,-226 -13,-224 Z" fill="${haar}"/>`;
+    }
+    s += `<rect class="o" x="-4" y="-207" width="14" height="13" fill="${haut.d}"/>`;
+    s += `<ellipse class="o" cx="3" cy="-221" rx="17" ry="21" fill="${haut.m}"/>`;
+    s += `<path d="M-8,-238 Q-16,-226 -12,-204 Q-6,-202 -2,-201 Q-12,-215 -8,-238 Z" fill="${haut.d}"/>`;
+    s += `<ellipse class="o" cx="-11" cy="-218" rx="3.6" ry="5.5" fill="${haut.m}"/>`;
+    // Gesicht, leicht nach rechts gedreht
+    s += `<path d="M-5,-227 L3,-224 M9,-224 L16,-227" stroke="${OL}" stroke-width="2.8" stroke-linecap="round"/>`;
+    s += kreis(-1, -219, 2.3, OL, '') + kreis(12, -219, 2, OL, '');
+    s += `<g class="augenglanz"><circle cx="-1" cy="-219" r="5" fill="#fff3b0" opacity=".55"/><circle cx="12" cy="-219" r="4.5" fill="#fff3b0" opacity=".55"/><circle cx="0" cy="-220" r="1" fill="#fff"/><circle cx="12.7" cy="-220" r=".9" fill="#fff"/></g>`;
+    s += `<path d="M17,-220 L21,-212 L16,-211" fill="none" stroke="${OL}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (pose === 'triumph') s += `<path class="o" d="M3,-208 Q9,-199 16,-208 Z" fill="#7a2a2a" style="stroke-width:2"/>`;
+    else s += `<path d="M4,-206 L14,-207" stroke="${OL}" stroke-width="2.2" stroke-linecap="round"/>`;
+    // Haare oben
+    if (t < 0 || t === 0) {
+      s += `<path class="o" d="M-15,-226 Q-16,-248 4,-247 Q22,-246 21,-229 Q14,-237 6,-233 Q-2,-239 -8,-232 Q-12,-230 -15,-226 Z" fill="${haar}"/>`;
+    }
+    s += helm(t);
+    return s + '</g>';
+  }
+
+  function helm(t) {
+    if (t < 0) return '';
+    const c = mat(t);
+    let s = '';
+    const kuppel = `<path class="o" d="M-19,-226 Q-18,-253 3,-254 Q24,-253 23,-226 Z" fill="${c.m}"/><path d="M-12,-250 Q-18,-240 -17,-227 L-9,-227 Q-10,-240 -6,-251 Z" fill="${c.d}"/>`;
+    const rand = `<rect class="o" x="-21" y="-229" width="46" height="6" rx="2" fill="${c.d}"/>`;
+    const nase = `<rect class="o" x="11" y="-226" width="5" height="15" fill="${c.d}"/>`;
+    if (t === 0) {
+      s += `<path class="o" d="M-18,-228 Q-17,-251 3,-252 Q23,-251 22,-228 Z" fill="${c.m}"/>`;
+      s += `<path d="M3,-251 L3,-229" stroke="${c.l}" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+      s += `<path class="o" d="M-19,-230 L24,-230 L30,-226 L-19,-226 Z" fill="${c.d}"/>`;
+      return s;
+    }
+    if (t === 2) s += `<g class="busch"><path class="o" d="M2,-252 C-6,-282 -42,-284 -56,-256 C-40,-266 -18,-262 -4,-246 Z" fill="${c.t}"/></g>`;
+    if (t === 3) {
+      s += `<path class="o" d="M-15,-238 C-34,-250 -44,-266 -40,-280 C-29,-268 -22,-256 -10,-247 Z" fill="#f4f1e6"/>`;
+      s += `<path class="o" d="M20,-240 C32,-250 38,-264 35,-274 C28,-264 23,-254 15,-248 Z" fill="#e4e0d2"/>`;
+    }
+    if (t === 5) {
+      s += `<g class="busch"><path class="o" d="M2,-253 C-12,-304 -70,-306 -86,-252 C-62,-274 -28,-270 -6,-244 Z" fill="${c.g}"/><path d="M-2,-258 C-16,-290 -54,-292 -70,-262 C-50,-276 -26,-270 -8,-252 Z" fill="#fff" opacity=".45"/></g>`;
+    }
+    s += kuppel + rand;
+    if (t === 1) s += nase + kreis(-14, -226, 1.4, c.l, '') + kreis(20, -226, 1.4, c.l, '');
+    if (t === 2) s += nase + `<path class="o" d="M-19,-226 L-19,-208 L-9,-205 L-8,-226 Z" fill="${c.m}"/>`;
+    if (t === 3) s += nase + `<path d="M-14,-240 Q3,-250 20,-240" fill="none" stroke="${c.d}" stroke-width="2"/>` + kreis(12, -240, 3.5, c.g);
+    if (t === 4) {
+      s += `<path class="o" d="M-8,-251 L-4,-276 L2,-252 Z" fill="${c.l}"/><path class="o" d="M0,-253 L7,-292 L14,-252 Z" fill="${c.l}"/><path class="o" d="M10,-251 L19,-274 L21,-248 Z" fill="${c.l}"/>`;
+      s += nase + kreis(13, -240, 4, c.g, 'o rune');
+    }
+    if (t === 5) {
+      s += `<path d="M-19,-229 L25,-229" stroke="${c.t}" stroke-width="2.5"/>`;
+      s += `<path class="o rune" d="M12,-250 L14,-243 L21,-242 L15,-238 L17,-231 L12,-235 L7,-231 L9,-238 L3,-242 L10,-243 Z" fill="${c.t}"/>`;
+      s += `<rect class="o" x="11" y="-226" width="5" height="15" fill="${c.t}"/>`;
+    }
+    return s;
+  }
+
+  /* ---------- Begleiter ---------- */
+  function begleiter(t) {
+    if (t < 0) return '';
+    let s = `<g transform="translate(-104,0)">`;
+    s += `<path class="o" d="M-26,0 L-21,-14 L-5,-19 L15,-16 L23,0 Z" fill="#6c6f7d"/><path d="M-5,-19 L15,-16 L10,-10 L-4,-12 Z" fill="#8a8d9b"/>`;
+    s += `<g class="begl">`;
+    if (t === 0) {
+      // Spatz
+      s += `<path class="o" d="M-12,-30 L-24,-26 L-12,-22 Z" fill="#6b4426"/>`;
+      s += `<ellipse class="o" cx="0" cy="-30" rx="13" ry="11" fill="#9a6a3a"/><ellipse cx="3" cy="-26" rx="8" ry="6" fill="#e3c99a"/>`;
+      s += kreis(8, -42, 8, '#9a6a3a') + `<path class="o" d="M15,-44 L22,-41 L15,-39 Z" fill="#f0a030" style="stroke-width:2"/>`;
+      s += kreis(10, -44, 1.8, OL, '') + `<path class="o" d="M-8,-34 Q0,-26 6,-32 Q-2,-36 -8,-34 Z" fill="#6b4426" style="stroke-width:2"/>`;
+    } else if (t === 1) {
+      // Hase
+      s += `<ellipse class="o" cx="0" cy="-30" rx="14" ry="13" fill="#ece6da"/>`;
+      s += `<ellipse class="o" cx="2" cy="-66" rx="4.5" ry="14" fill="#ece6da" transform="rotate(-12 2 -66)"/><ellipse class="o" cx="12" cy="-64" rx="4.5" ry="13" fill="#ece6da" transform="rotate(14 12 -64)"/>`;
+      s += `<ellipse cx="2" cy="-66" rx="2" ry="9" fill="#f2b6c0" transform="rotate(-12 2 -66)"/>`;
+      s += kreis(7, -47, 10, '#ece6da') + kreis(10, -49, 1.9, OL, '') + kreis(16, -45, 1.8, '#e88a9a', '');
+      s += kreis(-13, -24, 4, '#fff');
+    } else if (t === 2) {
+      // Eule (aus dem Stiltest)
+      s += `<ellipse class="o" cx="0" cy="-34" rx="13" ry="16" fill="#8a6440"/><path d="M-7,-28 Q0,-20 7,-28 Q0,-24 -7,-28 Z" fill="#c9a77a"/>`;
+      s += `<path class="o" d="M-11,-46 L-8,-56 L-3,-47 Z" fill="#8a6440"/><path class="o" d="M11,-46 L8,-56 L3,-47 Z" fill="#8a6440"/>`;
+      s += kreis(-5, -40, 4.5, '#f6d35a') + kreis(5, -40, 4.5, '#f6d35a') + kreis(-5, -40, 1.8, OL, '') + kreis(5, -40, 1.8, OL, '');
+      s += `<path class="o" d="M-2,-35 L0,-31 L2,-35 Z" fill="#e0b23c" style="stroke-width:1.5"/>`;
+    } else if (t === 3) {
+      // Fuchs
+      s += `<path class="o" d="M-10,-20 C-30,-20 -40,-34 -30,-46 C-26,-36 -18,-32 -8,-30 Z" fill="#e07a2e"/><path d="M-30,-46 C-34,-40 -33,-35 -28,-32 C-30,-38 -29,-42 -30,-46 Z" fill="#fff"/>`;
+      s += `<path class="o" d="M-10,-16 Q-12,-40 2,-44 Q14,-40 12,-16 Z" fill="#e07a2e"/><path d="M-2,-18 Q-4,-34 4,-38 Q8,-30 6,-18 Z" fill="#fff4e4"/>`;
+      s += `<path class="o" d="M-6,-50 L-6,-66 L2,-56 L10,-66 L12,-50 Q20,-46 24,-44 Q16,-38 4,-40 Q-6,-42 -6,-50 Z" fill="#e07a2e"/>`;
+      s += `<path d="M12,-46 Q20,-45 24,-44 Q16,-40 10,-41 Z" fill="#fff4e4"/>` + kreis(24, -44, 2.2, OL, '') + kreis(7, -51, 1.9, OL, '');
+    } else if (t === 4) {
+      // Phönixküken
+      s += `<g class="flamme"><path class="o" d="M-2,-50 L-8,-68 L0,-60 L4,-74 L8,-58 L16,-66 L12,-48 Z" fill="#ffb02e"/><path d="M2,-52 L4,-64 L8,-54 Z" fill="#fff3a0"/></g>`;
+      s += `<path class="o" d="M-12,-30 L-28,-34 L-22,-26 L-30,-20 L-12,-22 Z" fill="#ffb02e"/>`;
+      s += `<ellipse class="o" cx="0" cy="-30" rx="13" ry="12" fill="#e8452e"/>` + kreis(6, -44, 9, '#e8452e');
+      s += `<path class="o" d="M14,-46 L22,-43 L14,-40 Z" fill="#ffd24a" style="stroke-width:2"/>` + kreis(8, -46, 2, OL, '');
+      s += `<path class="o" d="M-8,-34 Q2,-22 8,-30 Q0,-38 -8,-34 Z" fill="#ffb02e" style="stroke-width:2"/>`;
+      s += kreis(-16, -50, 1.8, '#ffd24a', 'funkeln') + kreis(20, -58, 1.5, '#ffd24a', 'funkeln');
+    } else {
+      // Drachenküken
+      s += `<path class="o" d="M-10,-20 Q-30,-18 -36,-30 L-30,-28 L-34,-36 Q-22,-26 -8,-28 Z" fill="#6a4ab8"/>`;
+      s += `<path class="o" d="M-8,-40 L-28,-56 L-22,-46 L-30,-44 L-20,-40 L-24,-34 L-6,-34 Z" fill="#8d6fe0"/>`;
+      s += `<ellipse class="o" cx="0" cy="-30" rx="13" ry="13" fill="#6a4ab8"/><ellipse cx="3" cy="-26" rx="7" ry="8" fill="#f0d070"/>`;
+      s += `<path class="o" d="M-2,-46 Q6,-58 18,-52 Q26,-50 26,-44 Q20,-38 6,-40 Q-4,-40 -2,-46 Z" fill="#6a4ab8"/>`;
+      s += `<path class="o" d="M2,-54 L-2,-64 L6,-56 Z M10,-55 L10,-66 L14,-55 Z" fill="#f0d070" style="stroke-width:2"/>`;
+      s += kreis(12, -48, 2.6, '#9ff3ff', 'o rune') + `<g class="rauchwolke"><circle cx="30" cy="-46" r="3" fill="#cfd2dc" opacity=".8"/><circle cx="35" cy="-50" r="2" fill="#cfd2dc" opacity=".6"/></g>`;
+    }
+    return s + `</g></g>`;
+  }
+
+  /* ---------- Effekte für den Heldenglanz ---------- */
+  function effekteHinten(id) {
+    let strahlen = '';
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2, b = a + 0.12;
+      const r = 260;
+      strahlen += `<path d="M0,0 L${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)} L${(Math.cos(b) * r).toFixed(1)},${(Math.sin(b) * r).toFixed(1)} Z"/>`;
+    }
+    return (
+      `<defs><radialGradient id="${id}-aura"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffd24a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient>` +
+      `<radialGradient id="${id}-strahl"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#ffd24a" stop-opacity="0"/></radialGradient></defs>` +
+      `<g class="strahlen" transform="translate(0,-170)"><g class="strahlen-dreh" fill="url(#${id}-strahl)">${strahlen}</g></g>` +
+      `<ellipse class="aura" cx="0" cy="-150" rx="130" ry="185" fill="url(#${id}-aura)"/>`
+    );
+  }
+  function effekteVorne() {
+    let f = '<g class="funken">';
+    const pos = [[-60, -40], [-40, -120], [52, -60], [70, -150], [-70, -190], [30, -10], [-20, -230], [60, -230], [-55, -90], [44, -120]];
+    pos.forEach(([x, y], k) => {
+      f += `<circle cx="${x}" cy="${y}" r="${2 + (k % 3)}" fill="${k % 2 ? '#ffcf5a' : '#fff3b0'}" style="animation-delay:${(k * 0.37).toFixed(2)}s"/>`;
+    });
+    return f + '</g>';
+  }
+
+  /* ---------- Zusammensetzen ---------- */
+  // opts: { look:{geschlecht,haut,haar}, ausr:{kopf,brust,beine,fuesse,haende,begleiter}, pose:'grund'|'triumph', id, viewBox, effekte }
+  HK.grafik.held = function (opts) {
+    const look = opts.look || { geschlecht: 'held', haut: 0, haar: 0 };
+    const a = Object.assign({ kopf: -1, brust: -1, beine: -1, fuesse: -1, haende: -1, begleiter: -1 }, opts.ausr || {});
+    const pose = opts.pose || 'grund';
+    const id = opts.id || 'held';
+    const vb = opts.viewBox || '-175 -400 350 410';
+    const haut = HAUT[look.haut] || HAUT[0];
+    let s = `<svg class="held-svg ${opts.klasse || ''}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">`;
+    if (opts.effekte !== false) s += effekteHinten(id);
+    s += `<ellipse cx="-6" cy="0" rx="70" ry="9" fill="#000" opacity=".28"/>`;
+    s += begleiter(a.begleiter);
+    s += `<g class="koerper">`;
+    s += umhang(a.brust);
+    s += beine(a.beine) + stiefel(a.fuesse);
+    s += `<g class="atmen">`;
+    s += rumpf(a.brust);
+    s += kopf(look, a.kopf, pose);
+    s += arme(a.brust, pose, haut, a.haende);
+    s += schultern(a.brust);
+    s += `</g></g>`;
+    if (opts.effekte !== false) s += effekteVorne();
+    return s + `</svg>`;
+  };
+
+  HK.grafik.schwert = function (t) {
+    return `<svg viewBox="-40 -150 80 180" xmlns="http://www.w3.org/2000/svg"><g transform="translate(0,6)">${schwertLokal(t)}</g></svg>`;
+  };
+
+  // Ausschnitt des Helden für die Truhe, auf den Platz des neuen Gegenstands gezoomt
+  const AUSSCHNITT = {
+    kopf: '-95 -315 180 130',
+    brust: '-85 -215 170 140',
+    beine: '-70 -130 140 125',
+    fuesse: '-70 -52 140 58',
+    begleiter: '-150 -95 95 100',
+  };
+  HK.grafik.itemVorschau = function (slot, tier, look) {
+    if (slot === 'haende') return HK.grafik.schwert(tier);
+    const ausr = { kopf: -1, brust: -1, beine: -1, fuesse: -1, haende: -1, begleiter: -1 };
+    ausr[slot] = tier;
+    if (slot === 'brust') ausr.haende = -2; // kein Schwert im Weg
+    return HK.grafik.held({ look, ausr, effekte: false, viewBox: AUSSCHNITT[slot], id: 'vorschau' });
+  };
+})();

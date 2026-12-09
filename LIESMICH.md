@@ -1,0 +1,30 @@
+# Heldenklasse – Prototyp
+
+Web-App für die digitale Tafel. Keine Installation, keine Internetverbindung nötig, keine Schülerdaten.
+
+## Starten
+
+- **An der Tafel / im Browser:** `index.html` öffnen. Am besten über eine Webadresse (z. B. GitHub Pages), dann läuft alles sicher.
+- **Zum Testen am eigenen Rechner:** im Ordner `python -m http.server 8765` starten und `http://localhost:8765` öffnen.
+
+## Bedienung
+
+1. Beim ersten Start einen 4-stelligen Lehrer-Code festlegen.
+2. **Entsperren:** lange in die linke obere Ecke drücken, Code eingeben (die Ziffern stehen jedes Mal woanders).
+3. Gruppe anlegen, Gruppe auswählen → Boss-Enthüllung (beim ersten Mal) → Würfel-Ereignis → Stunde läuft.
+4. Punkte über die vier Knöpfe am rechten Rand. Nach jedem Punkt 10 Sekunden lang „Zurück“.
+5. **Stunde beenden:** blauen Knopf gedrückt halten → Rückschau (überspringbar) → Heldencode → Fertig.
+6. Lange in die Ecke drücken während der Stunde: Ton an/aus, Stunde pausieren.
+
+## Dateien
+
+| Datei | Inhalt |
+| --- | --- |
+| `index.html`, `stil.css` | Tafelansicht |
+| `spiel/daten.js` | Werte, Ausrüstung, Würfel-Ereignisse, Bosse, Richtwerte (hier anpassen) |
+| `spiel/logik.js` | Rechenregeln, Speicherung, Heldencode |
+| `spiel/app.js` | Ablauf und Bedienung |
+| `spiel/klang.js` | Klänge (standardmäßig aus) |
+| `grafik/held.js` | Ritter als Puppe aus Ebenen, 6 Plätze × 6 Stufen, zwei Posen |
+| `grafik/boss.js`, `grafik/szene.js` | Boss, Hintergrund, Symbole (austauschbar) |
+| `grafik/galerie.html` | alle Grafiken und Glanzstufen zum Anschauen |

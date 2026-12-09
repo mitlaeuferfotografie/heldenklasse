@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Heldenklasse</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="grafik/held.css">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div id="app">
+  <div id="szene"></div>
+
+  <!-- Ruhebildschirm: neutral, ohne Helden -->
+  <div id="ruhe" class="ebene">
+    <div id="ruheWappen"></div>
+    <h1>Heldenklasse</h1>
+  </div>
+
+  <!-- Bühne während der Stunde -->
+  <div id="buehne" class="ebene versteckt">
+    <div id="kopfleiste">
+      <div id="heldTitel"><div class="name"></div><div class="gruppe"></div></div>
+      <div id="levelBox">
+        <div id="levelSchild"><span>Level</span><b id="levelZahl">1</b></div>
+        <div id="xpLeiste"><div id="xpFuell"></div></div>
+      </div>
+      <div id="ereignisBox"></div>
+    </div>
+    <div id="heldBox"></div>
+    <div id="bossBereich" class="versteckt">
+      <div id="bossKopf"><span id="bossName"></span><span id="bossSchwaeche"></span></div>
+      <div id="bossLeiste"><div id="bossFuell"></div></div>
+      <div id="bossBox"></div>
+    </div>
+    <div id="werte"></div>
+    <div id="lehrerRand" class="versteckt"></div>
+  </div>
+
+  <!-- Rückschau am Stundenende -->
+  <div id="rueckschau" class="versteckt">
+    <div class="rs-kopf"><h2 id="rsTitel">Rückschau</h2><button id="rsSkip" class="knopf klein">Überspringen</button></div>
+    <div id="rsListe"></div>
+    <div id="rsFuss"></div>
+  </div>
+
+  <div id="banner" class="versteckt"></div>
+  <div id="fx"></div>
+  <div id="modal" class="versteckt"><div id="modalKarte"></div></div>
+
+  <!-- versteckte Ecke zum Entsperren: lange drücken -->
+  <div id="ecke"><div id="eckeRing"></div></div>
+</div>
+
+<script src="spiel/daten.js"></script>
+<script src="spiel/logik.js"></script>
+<script src="spiel/klang.js"></script>
+<script src="grafik/held.js"></script>
+<script src="grafik/boss.js"></script>
+<script src="grafik/szene.js"></script>
+<script src="spiel/app.js"></script>
+</body>
+</html>

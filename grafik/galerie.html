@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Heldenklasse – Grafik-Galerie</title>
+<link rel="stylesheet" href="held.css">
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; margin: 20px; background: #f4efe4; color: #222; }
+  h2 { margin: 28px 0 8px; }
+  .reihe { display: flex; flex-wrap: wrap; gap: 12px; }
+  .karte { background: #fff; border: 3px solid #1b1b22; border-radius: 8px; padding: 6px; text-align: center; font-size: 13px; }
+  .karte svg { width: 190px; height: 225px; display: block; }
+  .gross svg { width: 340px; height: 400px; }
+  .klein svg { width: 120px; height: 120px; }
+  button { font-size: 15px; padding: 6px 12px; margin: 2px; }
+</style>
+</head>
+<body>
+<h1>Grafik-Galerie: Ritter</h1>
+<p>Alle Ausrüstungsstufen und die Stufen des Heldenglanzes zum Prüfen. Die App selbst ist <a href="../index.html">index.html</a>.</p>
+
+<h2>Komplette Ausrüstung je Stufe</h2>
+<div class="reihe" id="stufen"></div>
+
+<h2>Heldenglanz (Punkte in der Stunde)</h2>
+<div id="glanzKnoepfe"></div>
+<div class="reihe"><div class="karte gross" id="glanz"></div></div>
+
+<h2>Heldin und Hautfarben</h2>
+<div class="reihe" id="looks"></div>
+
+<h2>Einzelteile (Vorschau wie in der Truhe)</h2>
+<div id="teile"></div>
+
+<h2>Bosse</h2>
+<div class="reihe" id="bosse"></div>
+
+<script src="held.js"></script>
+<script src="boss.js"></script>
+<script>
+  const G = HK.grafik;
+  const look = { geschlecht: 'held', haut: 0, haar: 0 };
+  const alle = (t) => ({ kopf: t, brust: t, beine: t, fuesse: t, haende: t, begleiter: t });
+  const namen = ['ohne', 'Leder', 'Eisen', 'Stahl', 'Gold', 'Kristall', 'Sternenmetall'];
+  let h = '';
+  for (let t = -1; t <= 5; t++) h += `<div class="karte">${G.held({ look, ausr: alle(t), id: 's' + t })}${namen[t + 1]}</div>`;
+  document.getElementById('stufen').innerHTML = h;
+
+  let stufe = 0;
+  const glanzEl = document.getElementById('glanz');
+  function zeigeGlanz() {
+    const pose = stufe >= 5 ? 'triumph' : 'grund';
+    glanzEl.innerHTML = G.held({ look, ausr: alle(2), pose, id: 'gl' });
+    const svg = glanzEl.querySelector('svg');
+    for (let k = 1; k <= stufe; k++) svg.classList.add('g' + k);
+  }
+  document.getElementById('glanzKnoepfe').innerHTML = [0, 2, 4, 6, 8, 10].map((p, i) => `<button onclick="stufe=${i};zeigeGlanz()">${p} Punkte</button>`).join('');
+  zeigeGlanz();
+
+  h = '';
+  [[{ geschlecht: 'heldin', haut: 0, haar: 1 }, 1], [{ geschlecht: 'heldin', haut: 1, haar: 2 }, 3], [{ geschlecht: 'held', haut: 2, haar: 3 }, 4], [{ geschlecht: 'heldin', haut: 2, haar: 0 }, 5]].forEach(([l, t], i) => {
+    h += `<div class="karte">${G.held({ look: l, ausr: alle(t), id: 'l' + i })}</div>`;
+  });
+  document.getElementById('looks').innerHTML = h;
+
+  h = '';
+  ['kopf', 'brust', 'beine', 'fuesse', 'haende', 'begleiter'].forEach((slot) => {
+    h += `<h3>${slot}</h3><div class="reihe">`;
+    for (let t = 0; t <= 5; t++) h += `<div class="karte klein">${G.itemVorschau(slot, t, look)}${t}</div>`;
+    h += '</div>';
+  });
+  document.getElementById('teile').innerHTML = h;
+
+  if (G.boss) {
+    document.getElementById('bosse').innerHTML = Object.keys(G.bossListe || {}).map((k) => `<div class="karte gross">${G.boss(k)}</div>`).join('');
+  }
+</script>
+</body>
+</html>

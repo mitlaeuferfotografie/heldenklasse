@@ -1,0 +1,217 @@
+/* Heldenklasse – Rechenregeln, Speicherung, Heldencode. Ohne Oberfläche. */
+(function () {
+  const HK = (window.HK = window.HK || {});
+  const R = HK.REGELN;
+  const L = (HK.logik = {});
+
+  /* ---------- XP und Level ---------- */
+  // Bei 1 Std./Woche kostet ein Level etwa eine sehr gute Stunde, sonst etwa eine gute Woche.
+  // Die ersten drei Level gehen schneller.
+  L.levelKosten = function (level, stunden) {
+    const basis = 10 + 8 * (Math.max(1, stunden) - 1);
+    const faktor = level === 1 ? 0.4 : level === 2 ? 0.6 : level === 3 ? 0.8 : 1;
+    return Math.max(3, Math.round(basis * faktor));
+  };
+  // Ein Bosskampf soll etwa 3–4 Wochen dauern
+  L.bossLeben = (stunden) => 35 * Math.max(1, stunden);
+
+  L.summe = (p) => HK.WERTE.reduce((a, w) => a + (p[w.id] || 0), 0);
+  L.leerePunkte = () => ({ willenskraft: 0, mut: 0, fokus: 0, teamgeist: 0 });
+  L.glanzStufe = (p) => Math.min(5, Math.floor(L.summe(p) / 2));
+
+  /* ---------- Rückschau auswerten ---------- */
+  L.auswerten = function (g, stunde) {
+    const p = stunde.punkte;
+    const grund = Math.min(R.grundMax, L.summe(p));
+    const boni = [];
+    if (grund > 0) {
+      const klasse = HK.KLASSEN.find((k) => k.id === g.held.klasse);
+      if (klasse && klasse.lieblingswert !== 'harmonie') {
+        const n = Math.floor((p[klasse.lieblingswert] || 0) / 2);
+        if (n > 0) boni.push({ text: `${klasse.name}bonus: ${HK.wert(klasse.lieblingswert).name}`, n, wert: klasse.lieblingswert });
+      } else if (klasse && HK.WERTE.every((w) => p[w.id] > 0)) {
+        boni.push({ text: 'Harmonie-Bonus', n: 3 });
+      }
+      const ev = HK.EREIGNISSE.find((e) => e.id === stunde.ereignis);
+      if (ev && ev.wert && p[ev.wert] > 0) boni.push({ text: `Würfel: ${HK.wert(ev.wert).name} zählt doppelt`, n: p[ev.wert], wert: ev.wert });
+      if (ev && ev.id === 'vier' && HK.WERTE.every((w) => p[w.id] > 0)) boni.push({ text: 'Vier-Werte-Probe geschafft', n: 3 });
+      HK.PLAETZE.forEach((pl) => {
+        const t = g.ausr[pl.id];
+        if (t < 0) return;
+        const it = HK.item(pl.id, t);
+        if (it.bonus && it.bonus.art === 'wert' && p[it.bonus.wert] > 0) boni.push({ text: `durch ${it.name}`, n: 1, wert: it.bonus.wert });
+      });
+      if (HK.SET.plaetze.every((s) => g.ausr[s] >= HK.SET.stufe)) boni.push({ text: HK.SET.name, n: HK.SET.bonus });
+    }
+    const bonusRoh = boni.reduce((a, b) => a + b.n, 0);
+    const bonus = Math.min(R.bonusMax, bonusRoh);
+    const xp = grund + bonus;
+    // Schaden: jeder XP-Punkt ist 1 Schaden, die Schwäche des Bosses zählt doppelt
+    const schaden = [];
+    if (g.boss && grund > 0) {
+      const b = HK.BOSSE[g.boss.key];
+      const sw = Math.min(p[b.schwaeche] || 0, grund);
+      if (sw > 0) schaden.push({ text: `Schwachstelle ${HK.wert(b.schwaeche).name}`, n: sw, wert: b.schwaeche });
+      HK.PLAETZE.forEach((pl) => {
+        const t = g.ausr[pl.id];
+        if (t < 0) return;
+        const it = HK.item(pl.id, t);
+        if (it.bonus && it.bonus.art === 'schaden') schaden.push({ text: `durch ${it.name}`, n: it.bonus.n });
+      });
+    }
+    const schadenGesamt = g.boss ? xp + schaden.reduce((a, s) => a + s.n, 0) : 0;
+    return { punkte: p, grund, boni, bonus, bonusGekappt: bonusRoh > bonus, xp, schaden, schadenGesamt };
+  };
+
+  // Wendet das Ergebnis an. Höchstens ein Level-Up pro Stunde.
+  L.anwenden = function (g, erg) {
+    const vorher = { level: g.level, xp: g.xp, kosten: L.levelKosten(g.level, g.stunden), bossLeben: g.boss ? g.boss.leben : 0 };
+    let levelUp = false;
+    if (g.level < R.levelMax) {
+      g.xp += erg.xp;
+      const k = L.levelKosten(g.level, g.stunden);
+      if (g.xp >= k) {
+        g.level += 1;
+        levelUp = true;
+        const k2 = L.levelKosten(g.level, g.stunden);
+        g.xp = g.level >= R.levelMax ? k2 : Math.min(g.xp - k, k2 - 1);
+      }
+    }
+    let bossBesiegt = false, extraTruhe = false, bossKey = null;
+    if (g.boss) {
+      bossKey = g.boss.key;
+      g.boss.leben = Math.max(0, g.boss.leben - erg.schadenGesamt);
+      if (g.boss.leben === 0) {
+        bossBesiegt = true;
+        extraTruhe = (Date.now() - g.boss.start) / 864e5 < R.extraTruheTage;
+        g.bosseBesiegt += 1;
+        g.boss = null;
+      }
+    }
+    return { vorher, levelUp, bossBesiegt, extraTruhe, bossKey, nachher: { level: g.level, xp: g.xp, kosten: L.levelKosten(g.level, g.stunden) } };
+  };
+
+  /* ---------- Boss ---------- */
+  L.neuerBoss = function (g, key) {
+    if (!key) {
+      let offen = HK.BOSS_POOL.filter((k) => !(g.bossReihe || []).includes(k));
+      if (!offen.length) { g.bossReihe = []; offen = HK.BOSS_POOL.slice(); }
+      key = offen[Math.floor(Math.random() * offen.length)];
+    }
+    g.bossReihe = (g.bossReihe || []).concat(key);
+    const max = L.bossLeben(g.stunden);
+    g.boss = { key, leben: max, max, start: Date.now() };
+    return g.boss;
+  };
+
+  /* ---------- Truhe ---------- */
+  L.truheZiehen = function (g, gross) {
+    const glueck = g.glueck;
+    g.glueck = false;
+    let maxT = Math.min(5, 1 + Math.floor(g.level / 6) + (gross ? 1 : 0));
+    const mindest = gross || glueck ? 2 : 0;
+    const kandidaten = (grenze) =>
+      HK.PLAETZE.map((pl) => ({ slot: pl.id, tier: Math.max(g.ausr[pl.id] + 1, mindest) })).filter((k) => k.tier <= grenze && k.tier <= 5);
+    let k = kandidaten(maxT);
+    if (!k.length) k = kandidaten(5);
+    if (!k.length) return null;
+    const wahl = k[Math.floor(Math.random() * k.length)];
+    // Glückssprung: mit Truhen-Boni wahrscheinlicher
+    const truhenBoni = HK.PLAETZE.filter((pl) => g.ausr[pl.id] >= 0 && (HK.item(pl.id, g.ausr[pl.id]).bonus || {}).art === 'truhe').length;
+    if (wahl.tier < 5 && wahl.tier < maxT && Math.random() < 0.15 + 0.1 * truhenBoni) wahl.tier += 1;
+    g.ausr[wahl.slot] = Math.max(g.ausr[wahl.slot], wahl.tier);
+    if (!g.besitz.includes(`${wahl.slot}-${wahl.tier}`)) g.besitz.push(`${wahl.slot}-${wahl.tier}`);
+    return HK.item(wahl.slot, wahl.tier);
+  };
+
+  /* ---------- Gruppen und Speicher ---------- */
+  L.neueGruppe = function ({ name, heldName, look, stunden, klasse }) {
+    return {
+      id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name, stunden: Math.max(1, Math.min(25, stunden | 0)),
+      held: { name: heldName, klasse: klasse || 'ritter', look },
+      level: 1, xp: 0,
+      ausr: { kopf: -1, brust: -1, beine: -1, fuesse: -1, haende: -1, begleiter: -1 },
+      besitz: [], boss: null, bosseBesiegt: 0, bossReihe: [], glueck: false,
+      offeneStunde: null, erstellt: Date.now(),
+    };
+  };
+
+  const SCHLUESSEL = 'heldenklasse.v1';
+  L.laden = function () {
+    try {
+      const s = JSON.parse(localStorage.getItem(SCHLUESSEL));
+      if (s && s.version === 1) return s;
+    } catch (e) { /* leer */ }
+    return { version: 1, pin: null, ton: false, lautstaerke: 0.6, gruppen: [] };
+  };
+  L.speichern = function (st) {
+    try { localStorage.setItem(SCHLUESSEL, JSON.stringify(st)); return true; } catch (e) { return false; }
+  };
+
+  /* ---------- Heldencode ---------- */
+  // 25 Zeichen (Crockford-Base32, ohne I, L, O, U). Enthält alles außer den Namen.
+  const ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const EPOCHE = Date.UTC(2026, 0, 1);
+  const ALLE_ITEMS = [];
+  HK.PLAETZE.forEach((pl) => { for (let t = 0; t < 6; t++) ALLE_ITEMS.push(`${pl.id}-${t}`); });
+
+  function schreib(bits, wert, n) { for (let i = n - 1; i >= 0; i--) bits.push((wert >> i) & 1); }
+  function lies(bits, pos, n) { let v = 0; for (let i = 0; i < n; i++) v = (v << 1) | bits[pos.i++]; return v; }
+  function pruef(bits) { let s = 0; for (let i = 0; i < bits.length; i++) s = (s * 3 + bits[i] * (i + 7)) % 251; return s; }
+
+  L.heldencode = function (g) {
+    const b = [];
+    const lk = g.held.look;
+    schreib(b, 1, 3);
+    schreib(b, lk.geschlecht === 'heldin' ? 1 : 0, 1);
+    schreib(b, lk.haut, 2);
+    schreib(b, lk.haar, 2);
+    schreib(b, g.level, 6);
+    schreib(b, Math.min(511, g.xp), 9);
+    schreib(b, g.stunden - 1, 5);
+    HK.PLAETZE.forEach((pl) => schreib(b, g.ausr[pl.id] + 1, 3));
+    ALLE_ITEMS.forEach((k) => b.push(g.besitz.includes(k) ? 1 : 0));
+    const bi = g.boss ? HK.BOSS_POOL.indexOf(g.boss.key) : 7;
+    schreib(b, bi < 0 ? 7 : bi, 3);
+    schreib(b, g.boss ? Math.min(1023, g.boss.leben) : 0, 10);
+    schreib(b, g.boss ? Math.max(0, Math.floor((g.boss.start - EPOCHE) / 864e5)) % 4096 : 0, 12);
+    schreib(b, Math.min(63, g.bosseBesiegt), 6);
+    schreib(b, g.glueck ? 1 : 0, 1);
+    schreib(b, pruef(b), 8);
+    while (b.length % 5) b.push(0);
+    let s = '';
+    for (let i = 0; i < b.length; i += 5) s += ALPHA[(b[i] << 4) | (b[i + 1] << 3) | (b[i + 2] << 2) | (b[i + 3] << 1) | b[i + 4]];
+    return s.match(/.{1,5}/g).join('-');
+  };
+
+  L.ausHeldencode = function (code, name, heldName) {
+    const roh = code.toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+    if (roh.length !== 25) throw new Error('Der Heldencode muss 25 Zeichen haben.');
+    const b = [];
+    for (const c of roh) {
+      const v = ALPHA.indexOf(c);
+      if (v < 0) throw new Error(`Unbekanntes Zeichen: ${c}`);
+      schreib(b, v, 5);
+    }
+    const pos = { i: 0 };
+    if (lies(b, pos, 3) !== 1) throw new Error('Diesen Heldencode kennt die App nicht.');
+    const look = { geschlecht: lies(b, pos, 1) ? 'heldin' : 'held', haut: lies(b, pos, 2) % 3, haar: lies(b, pos, 2) };
+    const level = lies(b, pos, 6), xp = lies(b, pos, 9), stunden = lies(b, pos, 5) + 1;
+    const ausr = {};
+    HK.PLAETZE.forEach((pl) => { ausr[pl.id] = Math.min(5, lies(b, pos, 3) - 1); });
+    const besitz = ALLE_ITEMS.filter(() => b[pos.i++] === 1);
+    const bi = lies(b, pos, 3), leben = lies(b, pos, 10), tage = lies(b, pos, 12);
+    const besiegt = lies(b, pos, 6), glueck = lies(b, pos, 1) === 1;
+    const nutz = pos.i;
+    const sum = lies(b, pos, 8);
+    if (sum !== pruef(b.slice(0, nutz))) throw new Error('Der Heldencode ist nicht vollständig richtig. Bitte noch einmal genau abtippen.');
+    const g = L.neueGruppe({ name, heldName, look, stunden });
+    Object.assign(g, { level: Math.max(1, level), xp, ausr, besitz, bosseBesiegt: besiegt, glueck });
+    if (bi < HK.BOSS_POOL.length) {
+      const max = L.bossLeben(stunden);
+      g.boss = { key: HK.BOSS_POOL[bi], leben: Math.min(leben, max), max, start: EPOCHE + tage * 864e5 };
+    }
+    return g;
+  };
+})();

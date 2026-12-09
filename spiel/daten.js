@@ -1,0 +1,112 @@
+/* Heldenklasse – Spieldaten. Alles, was die Lehrkraft später anpassen möchte, steht hier. */
+(function () {
+  const HK = (window.HK = window.HK || {});
+
+  HK.WERTE = [
+    { id: 'willenskraft', name: 'Willenskraft', farbe: '#8a4fd0', satz: 'Ich möchte reinrufen, aber ich halte mich zurück.' },
+    { id: 'mut', name: 'Mut', farbe: '#e0463a', satz: 'Ich probiere es, auch wenn es schwer ist.' },
+    { id: 'fokus', name: 'Fokus', farbe: '#2f7fd8', satz: 'Augen und Ohren sind ganz bei der Sache.' },
+    { id: 'teamgeist', name: 'Teamgeist', farbe: '#3aa35a', satz: 'Wir schaffen es gemeinsam.' },
+  ];
+  HK.wert = (id) => HK.WERTE.find((w) => w.id === id);
+
+  HK.KLASSEN = [
+    { id: 'ritter', name: 'Ritter', lieblingswert: 'mut', aktiv: true },
+    { id: 'magier', name: 'Magier', lieblingswert: 'willenskraft', aktiv: false },
+    { id: 'bogenschuetze', name: 'Bogenschütze', lieblingswert: 'fokus', aktiv: false },
+    { id: 'heiler', name: 'Heiler', lieblingswert: 'teamgeist', aktiv: false },
+    { id: 'barde', name: 'Barde', lieblingswert: 'harmonie', aktiv: false },
+  ];
+
+  // Richtwerte, nach der Testphase anpassen
+  HK.REGELN = {
+    grundMax: 10, // höchstens 10 Grundpunkte pro Stunde
+    bonusMax: 4, // höchstens +4 Boni pro Stunde
+    levelMax: 40,
+    rueckgaengigSek: 10,
+    lehrerOffenMin: 60, // Lehrermodus bleibt während der Stunde offen
+    sperreLeerlaufMin: 3, // außerhalb der Stunde
+    extraTruheTage: 21, // Boss in unter drei Wochen besiegt
+  };
+
+  HK.PLAETZE = [
+    { id: 'kopf', name: 'Kopf' },
+    { id: 'brust', name: 'Brust' },
+    { id: 'beine', name: 'Beine' },
+    { id: 'fuesse', name: 'Füße' },
+    { id: 'haende', name: 'Hände' },
+    { id: 'begleiter', name: 'Begleiter' },
+  ];
+
+  HK.SELTENHEIT = [
+    { id: 'gewoehnlich', name: 'Gewöhnlich', farbe: '#d6d6d6' },
+    { id: 'gewoehnlich', name: 'Gewöhnlich', farbe: '#d6d6d6' },
+    { id: 'selten', name: 'Selten', farbe: '#3b8cff' },
+    { id: 'episch', name: 'Episch', farbe: '#a04ce0' },
+    { id: 'episch', name: 'Episch', farbe: '#a04ce0' },
+    { id: 'legendaer', name: 'Legendär', farbe: '#ff8a1e' },
+  ];
+
+  // Ausrüstungsreihe Ritter. Bonus: {art:'wert', wert} = +1, wenn der Wert in der Stunde Punkte bekam
+  // {art:'schaden', n} = Extra-Schaden am Boss, {art:'truhe'} = bessere Chancen in der Truhe
+  const W = (wert) => ({ art: 'wert', wert });
+  const S = (n) => ({ art: 'schaden', n });
+  const T = { art: 'truhe' };
+  HK.AUSRUESTUNG = {
+    kopf: [
+      ['Lederkappe'], ['Eisenhelm'], ['Stahlhelm mit Federbusch', W('fokus')], ['Goldener Flügelhelm', W('mut')],
+      ['Kristallhelm des Lauschens', W('fokus')], ['Sternenhelm', W('fokus')],
+    ],
+    brust: [
+      ['Lederwams'], ['Kettenhemd'], ['Stahlharnisch', W('mut')], ['Goldharnisch', S(2)],
+      ['Kristallharnisch', W('teamgeist')], ['Sternenharnisch', W('mut')],
+    ],
+    beine: [
+      ['Lederhose'], ['Eisenschienen'], ['Stahlbeinlinge', S(1)], ['Goldene Beinschienen', W('teamgeist')],
+      ['Kristallbeinschienen', S(2)], ['Sternenbeinschienen', W('willenskraft')],
+    ],
+    fuesse: [
+      ['Lederstiefel'], ['Eisenstiefel'], ['Stiefel der Stille', W('willenskraft')], ['Goldene Glücksstiefel', T],
+      ['Kristallstiefel', W('willenskraft')], ['Sternenstiefel', W('teamgeist')],
+    ],
+    haende: [
+      ['Knappenschwert'], ['Eisenschwert'], ['Stahlklinge', S(1)], ['Goldenes Schwert', S(2)],
+      ['Kristallklinge', W('mut')], ['Sternenklinge', S(3)],
+    ],
+    begleiter: [
+      ['Spatz Pieps'], ['Hase Hoppel'], ['Eule Nachtauge', W('fokus')], ['Fuchs Flink', T],
+      ['Phönixküken', W('mut')], ['Drachenküken', S(2)],
+    ],
+  };
+  HK.item = (slot, tier) => {
+    const e = HK.AUSRUESTUNG[slot][tier];
+    return { slot, tier, name: e[0], bonus: e[1] || null, seltenheit: HK.SELTENHEIT[tier] };
+  };
+  HK.bonusText = (b) => {
+    if (!b) return 'nur Aussehen';
+    if (b.art === 'wert') return `+1 ${HK.wert(b.wert).name}, wenn ihr darin Punkte sammelt`;
+    if (b.art === 'schaden') return `+${b.n} Schaden am Boss`;
+    return 'bessere Chancen in der Truhe';
+  };
+  HK.SET = { name: 'Sternenwächter-Set', plaetze: ['kopf', 'brust', 'beine', 'fuesse', 'haende'], stufe: 5, bonus: 2 };
+
+  // Würfel-Ereignisse: nur Herausforderungen, nie ein Verlust
+  HK.EREIGNISSE = [
+    { id: 'doppelt-fokus', wert: 'fokus', titel: 'Fokus zählt doppelt!', text: 'Augen und Ohren ganz bei der Sache.' },
+    { id: 'doppelt-mut', wert: 'mut', titel: 'Mut zählt doppelt!', text: 'Traut euch heute etwas.' },
+    { id: 'doppelt-willenskraft', wert: 'willenskraft', titel: 'Willenskraft zählt doppelt!', text: 'Wer sich zurückhält, ist heute besonders stark.' },
+    { id: 'doppelt-teamgeist', wert: 'teamgeist', titel: 'Teamgeist zählt doppelt!', text: 'Helft einander.' },
+    { id: 'vier', titel: 'Die Vier-Werte-Probe', text: 'Schafft ihr Punkte in allen vier Werten? Dann gibt es +3 Bonus.' },
+    { id: 'glueck', titel: 'Glückstag!', text: 'Die nächste Truhe enthält mindestens etwas Seltenes.' },
+  ];
+
+  HK.BOSSE = {
+    krachkobold: {
+      name: 'Krach-Kobold',
+      schwaeche: 'willenskraft',
+      spruch: 'Ich bin LAUT! Und ihr werdet NIE leise sein!',
+      sieg: 'Psst … der Krach-Kobold schleicht sich davon!',
+    },
+  };
+  HK.BOSS_POOL = ['krachkobold'];
+})();
