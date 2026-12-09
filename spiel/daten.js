@@ -108,8 +108,22 @@
       spruch: 'HÖRT IHR MICH?! Mein Gebrüll sprengt eure Burg in Stücke!',
       sieg: 'Brüllgrimm zerfällt zu einem Haufen stiller Steine.',
     },
+    schattenritter: {
+      name: 'Schattenritter',
+      titel: 'der Ritter der Angst',
+      schwaeche: 'mut',
+      spruch: 'Ihr traut euch ja doch nicht. Bleibt lieber still in eurer Ecke …',
+      sieg: 'Der Schattenritter löst sich in Licht auf. Zurück bleibt nur eine leere Rüstung.',
+    },
+    zwietracht: {
+      name: 'Zwietracht',
+      titel: 'der zweiköpfige Drache',
+      schwaeche: 'teamgeist',
+      spruch: 'MEINS! – Nein, MEINS! – Ach, ihr streitet euch doch sowieso!',
+      sieg: 'Die beiden Köpfe vertragen sich und Zwietracht fliegt friedlich davon.',
+    },
   };
   // Alte Boss-Namen aus früheren Versionen
   HK.BOSS_ALT = { krachkobold: 'bruellgrimm' };
-  HK.BOSS_POOL = ['bruellgrimm'];
+  HK.BOSS_POOL = ['bruellgrimm', 'schattenritter', 'zwietracht']; // nur hinten anhängen (Heldencode)
 })();

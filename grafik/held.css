@@ -73,3 +73,9 @@
 @keyframes hk-stein { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-40px, 10px) rotate(90deg); opacity: 0; } }
 .boss-svg .faust { transform-box: fill-box; transform-origin: 0% 100%; animation: hk-faust 1.6s ease-in-out infinite; }
 @keyframes hk-faust { 50% { transform: rotate(-6deg); } }
+.boss-svg .schatten ellipse { transform-box: fill-box; transform-origin: 50% 50%; animation: hk-schatten 2.4s ease-in-out infinite; }
+@keyframes hk-schatten { 0%, 100% { transform: scale(1); opacity: .45; } 50% { transform: scale(1.25, 1.1); opacity: .8; } }
+.boss-svg .umhang-b { transform-box: fill-box; transform-origin: 50% 0%; animation: hk-umhangb 3s ease-in-out infinite; }
+@keyframes hk-umhangb { 50% { transform: skewX(2deg) scaleX(1.03); } }
+.boss-svg .zank { transform-box: fill-box; transform-origin: 100% 100%; animation: hk-zank 1.4s ease-in-out infinite; }
+@keyframes hk-zank { 0%, 100% { transform: translate(0, 0) rotate(0); } 40% { transform: translate(5px, 2px) rotate(4deg); } 55% { transform: translate(-1px, 0) rotate(-2deg); } }

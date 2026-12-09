@@ -98,7 +98,105 @@
     return s;
   }
 
-  HK.grafik.bossListe = { bruellgrimm }; // krachkobold bleibt als Vorlage in der Datei
+  function schattenritter() {
+    const st = '#3a3d4e', sth = '#575c74', std = '#26283a', glut = '#b48cff', um = '#2a2140';
+    const seite = (m) => `<g transform="scale(${m},1)">` +
+      // Bein
+      `<path class="o" d="M-34,-82 L-36,-16 L-54,-8 L-54,2 L-14,2 L-12,-82 Z" fill="${m < 0 ? std : st}"/>` +
+      `<path class="o" d="M-38,-58 L-12,-58 L-12,-44 L-38,-44 Z" fill="${sth}" style="stroke-width:2.5"/>` +
+      // Schulterpanzer mit Dorn
+      `<path class="o" d="M-72,-170 L-84,-198 L-60,-176 Z" fill="${std}"/>` +
+      `<path class="o" d="M-44,-180 L-82,-172 L-92,-144 L-62,-136 L-42,-150 Z" fill="${st}"/>` +
+      `<path d="M-80,-160 L-60,-152 M-84,-150 L-62,-144" stroke="${sth}" stroke-width="3" stroke-linecap="round"/>` +
+      // Arm zum Schwertgriff
+      `<path class="o" d="M-78,-142 L-58,-136 L-50,-110 L-66,-104 Z" fill="${std}"/>` +
+      `<path class="o" d="M-66,-108 L-50,-112 L-14,-134 L-16,-118 Z" fill="${st}"/>` +
+      // Horn am Helm
+      `<path class="o" d="M-22,-224 Q-44,-226 -50,-248 Q-34,-238 -18,-236 Z" fill="#d8d0c0"/>` +
+      `</g>`;
+    let s = '';
+    s += `<ellipse cx="0" cy="0" rx="96" ry="11" fill="#000" opacity=".35"/>`;
+    s += `<g class="schatten" fill="${um}" opacity=".55"><ellipse cx="-70" cy="-6" rx="26" ry="9"/><ellipse cx="66" cy="-4" rx="30" ry="9" style="animation-delay:.8s"/><ellipse cx="0" cy="-2" rx="34" ry="8" style="animation-delay:1.6s"/></g>`;
+    s += `<g class="huepf">`;
+    // zerfetzter Umhang
+    s += `<g class="umhang-b"><path class="o" d="M-46,-174 L46,-174 L74,-22 L60,-6 L46,-24 L32,-4 L16,-22 L0,-4 L-16,-22 L-32,-4 L-46,-24 L-60,-6 L-74,-22 Z" fill="${um}"/>`;
+    s += `<path d="M-30,-160 L-50,-30 M30,-160 L52,-30" stroke="#3d3160" stroke-width="5" stroke-linecap="round"/></g>`;
+    s += seite(1) + seite(-1);
+    // Rumpf
+    s += `<path class="o" d="M-48,-102 L48,-102 L54,-70 L-54,-70 Z" fill="${std}"/>`;
+    s += `<path d="M-18,-102 L-20,-70 M18,-102 L20,-70" stroke="${OL}" stroke-width="2.5"/>`;
+    s += `<path class="o" d="M-48,-178 L48,-178 L42,-122 L28,-100 L-28,-100 L-42,-122 Z" fill="${st}"/>`;
+    s += `<path d="M-48,-178 L-8,-178 L-14,-100 L-28,-100 L-42,-122 Z" fill="${std}"/>`;
+    s += `<path d="M24,-170 L40,-170 L36,-136 Z" fill="${sth}"/>`;
+    s += `<g class="rune"><path d="M-14,-150 Q0,-164 14,-150 Q0,-136 -14,-150 Z" fill="${glut}" opacity=".35"/><circle cx="0" cy="-150" r="5" fill="${glut}"/></g>`;
+    s += `<path class="o" d="M-14,-150 Q0,-164 14,-150 Q0,-136 -14,-150 Z" fill="none" style="stroke-width:2.5"/>`;
+    // Schwert, Spitze im Boden
+    s += `<path class="o" d="M-7,-110 L7,-110 L7,-14 L0,2 L-7,-14 Z" fill="#4b4f66"/>`;
+    s += `<path class="rune" d="M0,-106 L0,-14" stroke="${glut}" stroke-width="3" stroke-linecap="round"/>`;
+    s += `<path class="o" d="M-34,-120 L34,-120 L28,-108 L-28,-108 Z" fill="${std}"/>`;
+    s += `<rect class="o" x="-16" y="-146" width="32" height="22" rx="6" fill="${st}"/>`;
+    s += `<path d="M-8,-146 L-8,-124 M0,-146 L0,-124 M8,-146 L8,-124" stroke="${OL}" stroke-width="2"/>`;
+    s += `<circle class="o" cx="0" cy="-152" r="7" fill="${std}"/>`;
+    // Topfhelm mit Sehschlitz
+    s += `<path class="o" d="M-26,-176 L-30,-214 L-18,-236 L18,-236 L30,-214 L26,-176 Z" fill="${st}"/>`;
+    s += `<path d="M-26,-176 L-30,-214 L-18,-236 L-4,-236 L-12,-214 L-10,-176 Z" fill="${std}"/>`;
+    s += `<path d="M0,-236 L0,-212 M0,-196 L0,-178" stroke="${OL}" stroke-width="2.5"/>`;
+    s += `<path class="o" d="M-25,-211 L25,-211 L23,-198 L-23,-198 Z" fill="#0d0b16" style="stroke-width:2.5"/>`;
+    s += `<g class="rune"><ellipse cx="-11" cy="-204" rx="10" ry="6" fill="${glut}" opacity=".5"/><ellipse cx="11" cy="-204" rx="10" ry="6" fill="${glut}" opacity=".5"/></g>`;
+    s += `<path d="M-18,-207 L-5,-203 L-17,-201 Z M18,-207 L5,-203 L17,-201 Z" fill="#efe4ff"/>`;
+    s += `<path d="M-16,-188 L-16,-180 M-8,-188 L-8,-180 M8,-188 L8,-180 M16,-188 L16,-180" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/>`;
+    s += `</g>`;
+    return s;
+  }
+
+  function zwietracht() {
+    const rot = '#d0553a', rotD = '#9e3a26', blau = '#3d7fc4', blauD = '#2a5a94', bauch = '#f0d38a';
+    // eine Hälfte des Drachen; m = Spiegelung, f/d = Farben
+    const haelfte = (m, f, d) => `<g transform="scale(${m},1)">` +
+      // Flügel
+      `<path class="o" d="M-28,-134 L-104,-206 L-112,-160 L-140,-138 L-112,-124 L-126,-96 L-62,-104 Z" fill="${d}"/>` +
+      `<path d="M-104,-200 L-70,-112 M-112,-156 L-66,-108 M-132,-136 L-64,-106" stroke="${OL}" stroke-width="2" opacity=".55"/>` +
+      // Hinterbein
+      `<path class="o" d="M-56,-26 Q-84,-70 -50,-96 L-28,-60 L-24,0 L-70,0 Q-76,-12 -56,-26 Z" fill="${f}"/>` +
+      `<path d="M-68,0 L-64,-8 L-60,0 M-56,0 L-52,-8 L-48,0 M-44,0 L-40,-8 L-36,0" fill="#fff" stroke="${OL}" stroke-width="1.5"/>` +
+      // Körperhälfte
+      `<path class="o" d="M0,-152 Q-50,-144 -60,-92 Q-66,-40 -30,-8 L0,-8 Z" fill="${f}"/>` +
+      `<path d="M-42,-130 L-52,-136 L-46,-120 Z M-54,-100 L-66,-104 L-58,-88 Z" fill="${d}" stroke="${OL}" stroke-width="1.5"/>` +
+      // Hals
+      `<path class="o" d="M-34,-136 Q-64,-160 -66,-196 L-44,-202 Q-42,-170 -6,-146 Z" fill="${f}"/>` +
+      `<path d="M-52,-190 L-60,-196 M-48,-172 L-58,-176 M-38,-156 L-48,-158" stroke="${d}" stroke-width="3" stroke-linecap="round"/>` +
+      // Kopf, schaut zur Mitte und zankt
+      `<g class="zank" style="animation-delay:${m < 0 ? '.7s' : '0s'}">` +
+      `<path class="o" d="M-70,-222 L-94,-244 L-80,-220 Z" fill="#e8dcc0"/><path class="o" d="M-56,-226 L-70,-248 L-48,-228 Z" fill="#e8dcc0"/>` +
+      `<path class="o" d="M-44,-214 L-14,-208 L-18,-196 L-44,-200 Z" fill="#3a1a12"/>` +
+      `<ellipse class="o" cx="-60" cy="-208" rx="22" ry="18" fill="${f}"/>` +
+      `<path class="o" d="M-50,-224 L-12,-216 L-14,-208 L-46,-208 Z" fill="${f}"/>` +
+      `<path class="o" d="M-48,-200 L-20,-198 L-24,-190 L-50,-192 Z" fill="${f}"/>` +
+      `<path d="M-20,-208 L-23,-202 L-26,-208 Z M-30,-208 L-33,-202 L-36,-208 Z" fill="#fff" stroke="${OL}" stroke-width="1.2"/>` +
+      `<circle cx="-16" cy="-216" r="1.8" fill="${OL}"/>` +
+      `<ellipse class="o" cx="-58" cy="-214" rx="7" ry="6" fill="#fff6b0" style="stroke-width:2"/><circle cx="-55" cy="-214" r="3" fill="${OL}"/>` +
+      `<path d="M-70,-224 L-48,-218" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>` +
+      `</g></g>`;
+    let s = '';
+    s += `<ellipse cx="0" cy="0" rx="120" ry="11" fill="#000" opacity=".3"/>`;
+    s += `<g class="huepf">`;
+    // Schwanz
+    s += `<path class="o" d="M40,-24 Q112,-6 124,-58 Q128,-84 112,-96 Q118,-66 98,-50 Q72,-34 34,-46 Z" fill="${blau}"/>`;
+    s += `<path class="o" d="M110,-96 L124,-112 L120,-88 Z" fill="${blauD}"/>`;
+    s += haelfte(1, rot, rotD) + haelfte(-1, blau, blauD);
+    // Bauch
+    s += `<path class="o" d="M0,-134 Q-30,-124 -30,-72 Q-28,-26 0,-12 Q28,-26 30,-72 Q30,-124 0,-134 Z" fill="${bauch}"/>`;
+    s += `<path d="M-26,-108 Q0,-100 26,-108 M-29,-84 Q0,-76 29,-84 M-28,-60 Q0,-52 28,-60 M-22,-36 Q0,-30 22,-36" fill="none" stroke="#c9a65a" stroke-width="2.5"/>`;
+    // Vorderpfoten, zu Fäusten geballt
+    s += `<circle class="o" cx="-30" cy="-60" r="11" fill="${rot}"/><circle class="o" cx="30" cy="-60" r="11" fill="${blau}"/>`;
+    // Streit zwischen den Köpfen
+    s += `<g class="blitze"><path class="o" d="M-4,-240 L6,-226 L-2,-224 L6,-208 L-10,-226 L-2,-228 Z" fill="#ffcf3a" style="stroke-width:2"/></g>`;
+    s += `<g class="schall" fill="none" stroke="#fff3c4" stroke-width="3.5" stroke-linecap="round"><path d="M-10,-196 Q0,-190 10,-196"/><path d="M-12,-186 Q0,-178 12,-186" style="animation-delay:.4s"/></g>`;
+    s += `</g>`;
+    return s;
+  }
+
+  HK.grafik.bossListe = { bruellgrimm, schattenritter, zwietracht };
 
   HK.grafik.boss = function (key, klasse) {
     const f = HK.grafik.bossListe[key] || bruellgrimm;
