@@ -390,8 +390,9 @@
 
   async function stundeBeenden() {
     const g = gruppe();
-    await rueckschau(g, false);
+    const wahl = await rueckschau(g, false);
     sperren();
+    if (wahl === 'menu') lehrerMenue();
   }
 
   function zeigeBuehne(g) {
@@ -699,10 +700,14 @@
     // 6. Abschluss mit Heldencode
     $('#rsSkip').classList.add('versteckt');
     if (neu.length) zeile('bonus', '', 'Neu angelegt: ' + neu.map((i) => esc(i.name)).join(', '));
-    $('#rsFuss').innerHTML = `<div class="code">Heldencode: <b>${L.heldencode(g)}</b></div><button class="knopf blau" id="rsFertig">${nachgeholt ? 'Weiter' : 'Fertig'}</button>`;
+    const knoepfe = nachgeholt
+      ? `<button class="knopf blau" data-x="weiter">Weiter</button>`
+      : `<button class="knopf zweit" data-x="sperren">Sperren</button><button class="knopf blau" data-x="menu">Nächste Gruppe</button>`;
+    $('#rsFuss').innerHTML = `<div class="code">Heldencode: <b>${L.heldencode(g)}</b></div><div class="zeile" style="margin:0">${knoepfe}</div>`;
     skip = false;
-    await new Promise((r) => { $('#rsFertig').onclick = r; });
+    const wahl = await new Promise((r) => { $('#rsFuss').onclick = (e) => { const b = e.target.closest('button'); if (b) r(b.dataset.x); }; });
     panel.classList.add('versteckt');
+    return wahl;
   }
 
   function angriff(schaden) {
