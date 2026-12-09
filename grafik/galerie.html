@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Heldenklasse – Grafik-Galerie</title>
-<link rel="stylesheet" href="held.css">
+<link rel="stylesheet" href="held.css?v=7">
 <style>
   body { font-family: Arial, Helvetica, sans-serif; margin: 20px; background: #f4efe4; color: #222; }
   h2 { margin: 28px 0 8px; }
@@ -35,8 +35,9 @@
 <h2>Bosse</h2>
 <div class="reihe" id="bosse"></div>
 
-<script src="held.js"></script>
-<script src="boss.js"></script>
+<script src="../spiel/daten.js?v=7"></script>
+<script src="held.js?v=7"></script>
+<script src="boss.js?v=7"></script>
 <script>
   const G = HK.grafik;
   const look = { geschlecht: 'held', haut: 0, haar: 0 };
@@ -72,7 +73,7 @@
   document.getElementById('teile').innerHTML = h;
 
   if (G.boss) {
-    document.getElementById('bosse').innerHTML = Object.keys(G.bossListe || {}).map((k) => `<div class="karte gross">${G.boss(k)}</div>`).join('');
+    document.getElementById('bosse').innerHTML = Object.keys(G.bossListe || {}).map((k) => { const d = (window.HK.BOSSE || {})[k]; const w = d && HK.wert ? HK.wert(d.schwaeche) : null; return `<div class="karte gross">${G.boss(k)}<span>${d ? d.name + ', ' + d.titel + (w ? ' – Schwachstelle ' + w.name : '') : k}</span></div>`; }).join('');
   }
 </script>
 </body>
