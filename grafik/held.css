@@ -79,3 +79,13 @@
 @keyframes hk-umhangb { 50% { transform: skewX(2deg) scaleX(1.03); } }
 .boss-svg .zank { transform-box: fill-box; transform-origin: 100% 100%; animation: hk-zank 1.4s ease-in-out infinite; }
 @keyframes hk-zank { 0%, 100% { transform: translate(0, 0) rotate(0); } 40% { transform: translate(5px, 2px) rotate(4deg); } 55% { transform: translate(-1px, 0) rotate(-2deg); } }
+.boss-svg .wirbel { transform-box: fill-box; transform-origin: 50% 50%; animation: hk-wirbel 3s linear infinite; }
+@keyframes hk-wirbel { to { transform: rotate(360deg); } }
+.boss-svg .zunge { transform-box: fill-box; transform-origin: 0% 0%; animation: hk-zunge 2s ease-in-out infinite; }
+@keyframes hk-zunge { 50% { transform: rotate(-6deg) scale(1.05); } }
+.boss-svg .tropfen { animation: hk-tropfen 2.4s ease-in infinite; }
+@keyframes hk-tropfen { 0%, 40% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(30px); opacity: 0; } }
+.boss-svg .irrlicht { transform-box: fill-box; transform-origin: 50% 50%; animation: hk-irrlicht 2s ease-in-out infinite; }
+@keyframes hk-irrlicht { 0%, 100% { transform: translate(0, 0) scale(1); opacity: .9; } 50% { transform: translate(6px, -10px) scale(1.3); opacity: .75; } }
+.boss-svg .flamme-b { transform-box: fill-box; transform-origin: 50% 100%; animation: hk-flammeb 1s ease-in-out infinite; }
+@keyframes hk-flammeb { 50% { transform: scale(1.08, 1.15) skewX(4deg); } }

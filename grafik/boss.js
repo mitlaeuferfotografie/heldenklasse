@@ -196,7 +196,129 @@
     return s;
   }
 
-  HK.grafik.bossListe = { bruellgrimm, schattenritter, zwietracht };
+  function morwen() {
+    const robe = '#2f5560', robeD = '#203d46', haut = '#c8bcd8', gold = '#c9a24a', nebel = '#d6dde6', orb = '#8fe0d0';
+    let s = '';
+    s += `<ellipse cx="0" cy="0" rx="90" ry="10" fill="#000" opacity=".28"/>`;
+    s += `<g class="schatten" fill="${nebel}" opacity=".6"><ellipse cx="-70" cy="-8" rx="34" ry="10"/><ellipse cx="70" cy="-6" rx="36" ry="10" style="animation-delay:.9s"/><ellipse cx="0" cy="-2" rx="44" ry="9" style="animation-delay:1.7s"/></g>`;
+    s += `<g class="huepf">`;
+    // Stab mit Wirbelkugel
+    s += `<path class="o" d="M-78,-176 L-72,-176 L-64,-4 L-70,-4 Z" fill="#6b4a2a"/>`;
+    s += `<path class="o" d="M-86,-190 Q-92,-176 -82,-172 L-68,-172 Q-58,-176 -64,-190" fill="none" stroke="#6b4a2a"/>`;
+    s += `<g class="rune"><circle cx="-75" cy="-196" r="24" fill="${orb}" opacity=".35"/></g>`;
+    s += `<circle class="o" cx="-75" cy="-196" r="15" fill="${orb}"/>`;
+    s += `<path class="wirbel" d="M-75,-196 m0,0 a3,3 0 1,1 4,2 a7,7 0 1,1 -10,-6 a11,11 0 1,1 14,12" fill="none" stroke="#2f7f74" stroke-width="2.5" stroke-linecap="round"/>`;
+    // Gewand mit Fransensaum
+    s += `<path class="o" d="M-22,-150 L22,-150 L62,-14 L48,-4 L34,-14 L18,-2 L0,-12 L-18,-2 L-34,-14 L-48,-4 L-62,-14 Z" fill="${robe}"/>`;
+    s += `<path d="M-22,-150 L-6,-150 L-14,-10 L-34,-14 L-48,-4 L-62,-14 Z" fill="${robeD}"/>`;
+    s += `<path class="o" d="M-29,-114 L29,-114 L31,-103 L-31,-103 Z" fill="${gold}" style="stroke-width:2.5"/>`;
+    s += `<path d="M-6,-100 L0,-86 L6,-100" fill="none" stroke="${gold}" stroke-width="3"/>`;
+    // linker Arm hält den Stab
+    s += `<path class="o" d="M-20,-146 L-58,-126 L-74,-114 L-64,-98 L-40,-110 L-18,-122 Z" fill="${robeD}"/>`;
+    s += `<circle class="o" cx="-70" cy="-108" r="8" fill="${haut}"/>`;
+    // rechter Arm zaubert Nebel
+    s += `<path class="o" d="M20,-146 L56,-162 L74,-178 L86,-164 L62,-140 L22,-122 Z" fill="${robe}"/>`;
+    s += `<path class="o" d="M78,-176 L84,-190 L88,-178 L94,-188 L94,-174 L84,-168 Z" fill="${haut}" style="stroke-width:2.5"/>`;
+    s += `<g class="schall" fill="none" stroke="${nebel}" stroke-width="4" stroke-linecap="round">`;
+    s += `<path d="M98,-196 q10,-6 16,2 q4,8 -6,10"/><path d="M110,-214 q14,-8 22,4 q4,12 -10,12" style="animation-delay:.4s"/><path d="M118,-170 q12,-4 16,6" style="animation-delay:.8s"/></g>`;
+    // Haare
+    s += `<path class="o" d="M-16,-180 Q-34,-150 -28,-118 L-16,-130 Q-18,-152 -10,-172 Z" fill="#e8e8f0" style="stroke-width:2.5"/>`;
+    s += `<path class="o" d="M16,-180 Q34,-150 28,-118 L16,-130 Q18,-152 10,-172 Z" fill="#e8e8f0" style="stroke-width:2.5"/>`;
+    // Gesicht
+    s += `<ellipse class="o" cx="0" cy="-166" rx="16" ry="18" fill="${haut}"/>`;
+    s += `<path class="o" d="M2,-170 L24,-158 L4,-156 Z" fill="${haut}" style="stroke-width:2.5"/>`;
+    s += `<circle cx="18" cy="-160" r="2" fill="#8a7a9c"/>`;
+    s += `<g class="rune"><circle cx="-7" cy="-172" r="6" fill="#c08cff" opacity=".45"/><circle cx="8" cy="-172" r="6" fill="#c08cff" opacity=".45"/></g>`;
+    s += `<path d="M-11,-173 a4,4 0 1,1 4,4 M4,-173 a4,4 0 1,1 4,4" fill="none" stroke="#5a2a8a" stroke-width="2" stroke-linecap="round"/>`;
+    s += `<path d="M-13,-180 L-2,-177 M13,-180 L3,-177" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/>`;
+    s += `<path d="M-8,-153 Q0,-147 9,-154" fill="none" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/><path d="M2,-151 L3,-147 L5,-151 Z" fill="#fff" stroke="${OL}" stroke-width="1"/>`;
+    // Hut mit geknickter Spitze
+    s += `<path class="o" d="M-24,-184 L22,-184 L12,-214 L34,-244 L-2,-224 Z" fill="${robe}"/>`;
+    s += `<path class="o" d="M-21,-192 L20,-192 L18,-184 L-22,-184 Z" fill="${gold}" style="stroke-width:2.5"/>`;
+    s += `<ellipse class="o" cx="0" cy="-182" rx="42" ry="8" fill="${robeD}"/>`;
+    s += `</g>`;
+    return s;
+  }
+
+  function vorax() {
+    const haut = '#7a8a2e', hautD = '#5b6a1e', hautH = '#9aab45', bauch = '#e0d68e', gold = '#ffcf3a';
+    const muenze = (x, y) => `<ellipse class="o" cx="${x}" cy="${y}" rx="8" ry="5" fill="${gold}" style="stroke-width:2"/>`;
+    let s = '';
+    s += `<ellipse cx="0" cy="0" rx="132" ry="11" fill="#000" opacity=".3"/>`;
+    s += muenze(-128, -6) + muenze(-114, -4) + muenze(-121, -12) + muenze(118, -5) + muenze(132, -8);
+    s += `<g class="huepf">`;
+    // Hinterbeine
+    s += `<path class="o" d="M-70,-26 Q-128,-34 -120,-84 Q-100,-110 -66,-84 Z" fill="${hautD}"/>`;
+    s += `<path class="o" d="M70,-26 Q128,-34 120,-84 Q100,-110 66,-84 Z" fill="${hautD}"/>`;
+    s += `<path class="o" d="M-124,0 L-112,-14 L-100,-6 L-88,-16 L-76,-4 L-70,2 Z" fill="${haut}"/>`;
+    s += `<path class="o" d="M124,0 L112,-14 L100,-6 L88,-16 L76,-4 L70,2 Z" fill="${haut}"/>`;
+    // Körper
+    s += `<ellipse class="o" cx="0" cy="-78" rx="104" ry="78" fill="${haut}"/>`;
+    s += `<path d="M-60,-140 Q-20,-156 30,-150" fill="none" stroke="${hautH}" stroke-width="8" stroke-linecap="round" opacity=".8"/>`;
+    s += `<ellipse class="o" cx="0" cy="-46" rx="72" ry="44" fill="${bauch}"/>`;
+    s += `<g fill="${hautD}"><circle cx="-80" cy="-100" r="5"/><circle cx="-66" cy="-128" r="4"/><circle cx="84" cy="-96" r="5"/><circle cx="70" cy="-130" r="4"/><circle cx="-92" cy="-70" r="3.5"/><circle cx="94" cy="-66" r="3.5"/></g>`;
+    // gieriges Riesenmaul mit Zunge
+    s += `<path class="o" d="M-86,-112 Q0,-92 86,-112 Q64,-62 0,-60 Q-64,-62 -86,-112 Z" fill="#6a1e22"/>`;
+    s += `<g class="zunge"><path class="o" d="M-12,-74 Q-4,-40 26,-30 Q46,-24 46,-40 Q34,-46 16,-72 Z" fill="#ef8aa0"/></g>`;
+    s += muenze(40, -36);
+    s += `<path d="M-74,-106 L-68,-96 L-62,-104 M62,-104 L68,-96 L74,-106" fill="#fff" stroke="${OL}" stroke-width="1.5" stroke-linejoin="round"/>`;
+    s += `<path d="M-88,-114 Q0,-92 88,-114" fill="none" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`;
+    s += `<path class="tropfen" d="M-56,-74 q-4,10 0,14 q4,-4 0,-14 Z" fill="#bfe8ff" stroke="${OL}" stroke-width="1.5"/>`;
+    // Ärmchen umklammern einen Goldsack
+    s += `<path class="o" d="M-54,-36 Q-60,-6 -28,-6 L28,-6 Q60,-6 54,-36 Q40,-20 0,-20 Q-40,-20 -54,-36 Z" fill="#b07a3a"/>`;
+    s += `<path d="M-14,-20 L-8,-12 L0,-20 L8,-12 L14,-20" fill="none" stroke="${OL}" stroke-width="2"/>`;
+    s += muenze(-8, -26) + muenze(10, -28);
+    s += `<path class="o" d="M-80,-60 Q-74,-26 -52,-22 L-46,-34 Q-62,-40 -64,-62 Z" fill="${haut}"/>`;
+    s += `<path class="o" d="M80,-60 Q74,-26 52,-22 L46,-34 Q62,-40 64,-62 Z" fill="${haut}"/>`;
+    // Glubschaugen und schiefe Krone
+    s += `<circle class="o" cx="-50" cy="-150" r="24" fill="${haut}"/><circle class="o" cx="50" cy="-150" r="24" fill="${haut}"/>`;
+    s += `<circle class="o" cx="-50" cy="-154" r="15" fill="#fff6b0"/><circle class="o" cx="50" cy="-154" r="15" fill="#fff6b0"/>`;
+    s += `<ellipse cx="-46" cy="-154" rx="8" ry="4" fill="${OL}"/><ellipse cx="46" cy="-154" rx="8" ry="4" fill="${OL}"/>`;
+    s += `<path class="o" d="M-68,-164 Q-50,-176 -32,-162 L-32,-158 Q-50,-168 -68,-158 Z" fill="${hautD}" style="stroke-width:2.5"/>`;
+    s += `<path class="o" d="M68,-164 Q50,-176 32,-162 L32,-158 Q50,-168 68,-158 Z" fill="${hautD}" style="stroke-width:2.5"/>`;
+    s += `<g transform="rotate(-12 0 -158)"><path class="o" d="M-18,-152 L-20,-176 L-10,-166 L0,-182 L10,-166 L20,-176 L18,-152 Z" fill="${gold}"/>`;
+    s += `<circle cx="0" cy="-160" r="3.5" fill="#e0463a" stroke="${OL}" stroke-width="1.5"/></g>`;
+    s += `</g>`;
+    return s;
+  }
+
+  function irrwisch() {
+    const t = '#2fb5a8', tD = '#1f8a80', tH = '#7fe0d4', gold = '#ffcf3a', flamme = '#ffb347';
+    const licht = (x, y, f, d) => `<circle class="irrlicht" cx="${x}" cy="${y}" r="9" fill="${f}" stroke="#fff" stroke-width="2.5" style="animation-delay:${d}s"/>`;
+    let s = '';
+    s += `<ellipse cx="0" cy="0" rx="60" ry="8" fill="#000" opacity=".22"/>`;
+    s += licht(-112, -196, '#ffe14a', 0) + licht(-92, -118, '#5fd8ff', .5) + licht(-124, -58, '#ff8ad8', 1) + licht(104, -210, '#5fd8ff', .3);
+    s += licht(120, -128, '#ffe14a', .8) + licht(98, -58, '#ff8ad8', 1.3) + licht(-62, -24, '#ffe14a', 1.6) + licht(66, -18, '#5fd8ff', .2);
+    s += `<g class="huepf"><g transform="translate(0,14) scale(.9)">`;
+    // Rauchschweif statt Beinen
+    s += `<path class="o" d="M-36,-124 L36,-124 Q42,-90 12,-70 Q-14,-54 6,-36 Q22,-22 10,-8 Q-28,-16 -24,-40 Q-20,-58 -42,-78 Q-54,-98 -36,-124 Z" fill="${t}"/>`;
+    s += `<path d="M-24,-112 Q-30,-90 -10,-78 M4,-60 Q-6,-48 4,-38" fill="none" stroke="${tH}" stroke-width="4" stroke-linecap="round"/>`;
+    // Oberkörper
+    s += `<path class="o" d="M-52,-196 Q0,-208 52,-196 L38,-124 L-38,-124 Z" fill="${t}"/>`;
+    s += `<path d="M-52,-196 Q-30,-202 -14,-204 L-18,-124 L-38,-124 Z" fill="${tD}"/>`;
+    s += `<path class="o" d="M-40,-134 L40,-134 L38,-120 L-38,-120 Z" fill="${gold}" style="stroke-width:2.5"/>`;
+    s += `<circle class="o" cx="0" cy="-127" r="5" fill="#e0463a" style="stroke-width:2"/>`;
+    // verschränkte Arme
+    s += `<circle class="o" cx="-54" cy="-186" r="16" fill="${t}"/><circle class="o" cx="54" cy="-186" r="16" fill="${t}"/>`;
+    s += `<path class="o" d="M64,-182 Q52,-148 -26,-160 L-30,-146 Q50,-128 72,-166 Z" fill="${tD}"/>`;
+    s += `<rect class="o" x="-24" y="-162" width="10" height="16" rx="3" fill="${gold}" style="stroke-width:2.5"/>`;
+    s += `<path class="o" d="M-64,-182 Q-52,-150 26,-164 L30,-150 Q-50,-132 -72,-166 Z" fill="${t}"/>`;
+    s += `<rect class="o" x="14" y="-166" width="10" height="16" rx="3" fill="${gold}" style="stroke-width:2.5"/>`;
+    s += `<circle class="o" cx="34" cy="-157" r="7" fill="${t}"/>`;
+    // Kopf mit Flammenhaar
+    s += `<path class="flamme-b o" d="M-18,-226 Q-30,-252 -8,-242 Q0,-262 8,-242 Q30,-252 18,-226 Z" fill="${flamme}"/>`;
+    s += `<path class="o" d="M-20,-214 L-32,-226 L-18,-204 Z M20,-214 L32,-226 L18,-204 Z" fill="${t}" style="stroke-width:2.5"/>`;
+    s += `<ellipse class="o" cx="0" cy="-212" rx="20" ry="20" fill="${t}"/>`;
+    s += `<g class="rune"><circle cx="-8" cy="-216" r="6" fill="${gold}" opacity=".5"/><circle cx="8" cy="-216" r="6" fill="${gold}" opacity=".5"/></g>`;
+    s += `<ellipse cx="-8" cy="-216" rx="3.5" ry="4" fill="#fff6b0"/><ellipse cx="8" cy="-216" rx="3.5" ry="4" fill="#fff6b0"/>`;
+    s += `<path d="M-14,-226 L-3,-222 M14,-228 L4,-223" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/>`;
+    s += `<path d="M-9,-204 Q2,-196 11,-206" fill="none" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/>`;
+    s += `<path d="M-2,-191 Q0,-184 4,-191" fill="none" stroke="${OL}" stroke-width="2" stroke-linecap="round"/>`;
+    s += `</g></g>`;
+    return s;
+  }
+
+  HK.grafik.bossListe = { bruellgrimm, schattenritter, zwietracht, morwen, vorax, irrwisch };
 
   HK.grafik.boss = function (key, klasse) {
     const f = HK.grafik.bossListe[key] || bruellgrimm;

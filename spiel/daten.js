@@ -122,8 +122,29 @@
       spruch: 'MEINS! – Nein, MEINS! – Ach, ihr streitet euch doch sowieso!',
       sieg: 'Die beiden Köpfe vertragen sich und Zwietracht fliegt friedlich davon.',
     },
+    morwen: {
+      name: 'Morwen',
+      titel: 'die Nebelhexe',
+      schwaeche: 'fokus',
+      spruch: 'Seht ihr den Nebel? Da hinten … nein, da drüben! Wohin habt ihr gerade geschaut?',
+      sieg: 'Der Nebel lichtet sich, und Morwen verschwindet mit einem beleidigten Puff.',
+    },
+    vorax: {
+      name: 'Vorax',
+      titel: 'der Gierschlund',
+      schwaeche: 'willenskraft',
+      spruch: 'Ich will ALLES. Und zwar SOFORT! Warten ist was für Schnecken.',
+      sieg: 'Vorax hat sich überfressen und hüpft mit Bauchweh zurück in seinen Sumpf.',
+    },
+    irrwisch: {
+      name: 'Irrwisch',
+      titel: 'der Lichterdschinn',
+      schwaeche: 'fokus',
+      spruch: 'Huhu! Hier! Nein, hier! Schaut doch mal, wie hübsch meine Lichter funkeln …',
+      sieg: 'Irrwischs Lichter verlöschen eins nach dem anderen, und er verpufft in einer Rauchwolke.',
+    },
   };
   // Alte Boss-Namen aus früheren Versionen
   HK.BOSS_ALT = { krachkobold: 'bruellgrimm' };
-  HK.BOSS_POOL = ['bruellgrimm', 'schattenritter', 'zwietracht']; // nur hinten anhängen (Heldencode)
+  HK.BOSS_POOL = ['bruellgrimm', 'schattenritter', 'zwietracht', 'morwen', 'vorax', 'irrwisch']; // nur hinten anhängen (Heldencode)
 })();
