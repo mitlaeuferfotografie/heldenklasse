@@ -67,25 +67,62 @@
   }
 
   /* ---------- Beine ---------- */
+  // Platte entlang eines Beinabschnitts (von x1,y1 nach x2,y2), Breite w1 -> w2
+  function quad(x1, y1, x2, y2, w1, w2, f, cls = 'o') {
+    const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy), px = -dy / l, py = dx / l;
+    const P = (x, y, w, sg) => `${(x + px * w * sg).toFixed(1)},${(y + py * w * sg).toFixed(1)}`;
+    return `<path class="${cls}" d="M${P(x1, y1, w1, 1)} L${P(x2, y2, w2, 1)} L${P(x2, y2, w2, -1)} L${P(x1, y1, w1, -1)} Z" fill="${f}"/>`;
+  }
   function beine(t) {
     const c = t < 0 ? { m: '#5b4a3a', d: '#463829', l: '#6f5c49' } : mat(t);
-    let s = glied('M13,-112 L22,-62 L32,-18', t < 0 ? '#4c3d30' : c.d, 14);
-    s += glied('M-13,-112 L-24,-60 L-36,-18', c.m, 15);
-    if (t === 0) s += kreis(-24, -60, 6, c.d) + kreis(22, -62, 5, c.d);
-    if (t >= 1) {
-      const r = 7 + t * 0.9;
-      s += `<ellipse class="o" cx="22" cy="-62" rx="${r * 0.8}" ry="${r * 0.75}" fill="${c.l}"/>`;
-      s += `<ellipse class="o" cx="-24" cy="-60" rx="${r}" ry="${r * 0.85}" fill="${c.l}"/>`;
-      if (t >= 2) s += kreis(-24, -60, 2.6 + t * 0.3, c.t, t === 5 ? 'o rune' : 'o');
-      if (t >= 3) {
-        // Schienbeinplatten mit Verzierung
-        s += `<path d="M-27,-48 L-34,-24" stroke="${c.d}" stroke-width="3" stroke-linecap="round"/>`;
+    // Hose bzw. Grundbein
+    const hose = t <= 0 ? (t < 0 ? '#5b4a3a' : '#7a5232') : '#4a4048';
+    let s = glied('M13,-112 L22,-62 L32,-18', t < 0 ? '#4c3d30' : t === 0 ? '#5f3f26' : '#3a3238', 14);
+    s += glied('M-13,-112 L-24,-60 L-36,-18', hose, 15);
+    if (t < 0) return s;
+    // vorderes Bein: Oberschenkel (-13,-112)->(-24,-60), Schienbein (-24,-60)->(-36,-18)
+    // hinteres Bein: (13,-112)->(22,-62), (22,-62)->(32,-18)
+    if (t === 0) {
+      // Lederhose mit Kniestück und gekreuzten Wickelbändern
+      s += `<ellipse class="o" cx="-24" cy="-62" rx="9" ry="8" fill="${c.d}" style="stroke-width:2.5"/>`;
+      s += `<ellipse cx="-24" cy="-62" rx="6" ry="5" fill="none" stroke="#e8d4a8" stroke-width="1.4" stroke-dasharray="2.5 2"/>`;
+      for (let i = 0; i < 3; i++) {
+        const y = -50 + i * 10, x = -27 - i * 3;
+        s += `<path d="M${x - 7},${y - 3} L${x + 6},${y + 5} M${x + 6},${y - 3} L${x - 7},${y + 5}" stroke="#d9c49a" stroke-width="2.4" stroke-linecap="round"/>`;
       }
-      if (t >= 4) {
-        // Kniedorn
-        s += `<path class="o" d="M${-24 - r * 0.6},-64 L${-24 - r - 12},-74 L${-24 - r * 0.6},-54 Z" fill="${t === 5 ? c.t : c.l}"/>`;
-        s += `<path class="o" d="M${22 + r * 0.5},-66 L${22 + r * 0.8 + 9},-74 L${22 + r * 0.5},-58 Z" fill="${c.d}"/>`;
-      }
+      s += `<path d="M18,-44 L28,-40 M20,-34 L30,-30" stroke="#c9b48a" stroke-width="2.4" stroke-linecap="round"/>`;
+      return s;
+    }
+    // ab Eisen: Beinschienen
+    s += quad(22, -62, 32, -20, 7, 6.5, c.d);
+    s += quad(-24, -60, -36, -20, 8.5, 7.5, c.m);
+    if (t >= 2) {
+      // Oberschenkelplatten
+      s += quad(13, -108, 22, -66, 8, 7, c.d);
+      s += quad(-13, -108, -24, -64, 9.5, 8.5, c.m);
+      s += `<path d="M-14,-104 L-23,-68" stroke="${c.l}" stroke-width="2.5" opacity=".8"/>`;
+    }
+    // Grat auf dem Schienbein
+    s += `<path d="M-25,-54 L-35,-22" stroke="${t >= 3 ? c.t : c.l}" stroke-width="${t >= 3 ? 3 : 2.2}" ${t === 5 ? 'class="rune"' : ''}/>`;
+    if (t === 1) s += kreis(-30, -40, 1.6, c.l, '') + kreis(-34, -27, 1.6, c.l, '') + kreis(-26, -52, 1.6, c.l, '');
+    if (t >= 3) s += `<path d="M-15,-98 q-6,6 -2,12 M-18,-86 q-6,6 -2,12" fill="none" stroke="${c.t}" stroke-width="2"/>`;
+    if (t === 4) {
+      // Kristallsplitter am Schienbein
+      s += `<path class="o" d="M-34,-42 L-48,-48 L-36,-34 Z M-37,-30 L-50,-32 L-38,-24 Z" fill="${c.l}"/>`;
+    }
+    // Kniekacheln, ab Stahl mit seitlichem Fächer
+    const r = 7 + t * 1.1;
+    if (t >= 2) {
+      s += `<path class="o" d="M-24,-62 L${-24 - r - 6 - t},${-62 - r * 0.6} Q${-24 - r - 9 - t},-58 ${-24 - r - 6 - t},${-54 + r * 0.4} Z" fill="${c.d}"/>`;
+    }
+    s += `<ellipse class="o" cx="22" cy="-62" rx="${r * 0.8}" ry="${r * 0.75}" fill="${c.l}"/>`;
+    s += `<ellipse class="o" cx="-24" cy="-60" rx="${r}" ry="${r * 0.85}" fill="${c.l}"/>`;
+    if (t >= 2 && t < 5) s += kreis(-24, -60, 2.6 + t * 0.4, t >= 3 ? c.g : c.t, t === 4 ? 'o rune' : 'o');
+    if (t === 5) s += `<path class="o rune" d="M-24,-68 L-21.5,-62.5 L-15.5,-62 L-20,-58 L-18.5,-52 L-24,-55 L-29.5,-52 L-28,-58 L-32.5,-62 L-26.5,-62.5 Z" fill="${c.t}"/>`;
+    if (t >= 4) {
+      // Kniedorn
+      s += `<path class="o" d="M${-24 - r * 0.6},-64 L${-24 - r - 12},-74 L${-24 - r * 0.6},-54 Z" fill="${t === 5 ? c.t : c.l}"/>`;
+      s += `<path class="o" d="M${22 + r * 0.5},-66 L${22 + r * 0.8 + 9},-74 L${22 + r * 0.5},-58 Z" fill="${c.d}"/>`;
     }
     return s;
   }
@@ -108,7 +145,21 @@
       s += `<path d="M${a},-2 L${b + 15 * k},-2 L${b + 14 * k},-6 L${a},-6 Z" fill="${OL}" opacity=".55"/>`;
       // Stulpe wird mit jeder Stufe ausladender
       s += `<path class="o" d="M${a - 1 - flare},${-h - 4 - flare} L${b + 1 + flare},${-h - 4 - flare} L${b + 1},${-h + 4} L${a},${-h + 4} Z" fill="${t >= 2 ? c.t : c.l}"/>`;
+      if (t === 0) s += `<path d="M${a + 1},${-h} L${b},${-h}" stroke="#e8d4a8" stroke-width="1.4" stroke-dasharray="2 2"/>`;
+      if (t === 0) {
+        // Schnürung und umgeschlagener Schaft
+        s += `<path d="M${b + 2},-15 L${b + 8},-10 M${b + 6},-16 L${b + 2},-9" stroke="#e8d4a8" stroke-width="1.6"/>`;
+      }
+      if (t === 1) s += `<path d="M${b + 4},-14 L${b + 3},-4 M${b + 9},-11 L${b + 9},-4" stroke="${c.d}" stroke-width="2"/>`;
+      if (t >= 2) {
+        // spitze Eisenschuhe mit Sporn
+        s += `<path class="o" d="M${b + 13 * k},-7 L${b + 15 * k + 7 + t},-3 L${b + 15 * k},-2 Z" fill="${c.l}"/>`;
+        const sx = a - 5, sy = -10;
+        s += `<path d="M${a},${sy} L${sx},${sy}" stroke="${OL}" stroke-width="2.5"/>`;
+        s += t >= 3 ? `<path class="o${t === 5 ? ' rune' : ''}" d="M${sx},${sy - 5} L${sx + 1.5},${sy - 1.5} L${sx + 5},${sy} L${sx + 1.5},${sy + 1.5} L${sx},${sy + 5} L${sx - 1.5},${sy + 1.5} L${sx - 5},${sy} L${sx - 1.5},${sy - 1.5} Z" fill="${t === 5 ? c.g : c.t}" style="stroke-width:1.5"/>` : kreis(sx, sy, 2.6, c.l);
+      }
       if (t >= 1) s += kreis(b + 8 * k, -9, 1.6, c.l, '');
+      if (t === 4) s += `<path class="o" d="M${b + 2},-14 L${b + 9},-22 L${b + 10},-12 Z" fill="${c.l}"/>`;
       if (t >= 3) s += `<path d="M${a + 3},${-h + 10} L${b - 1},${-h + 10}" stroke="${c.l}" stroke-width="2.5"/>`;
       if (t === 4) s += `<path class="o" d="M${a - 2},${-h - 6} L${a - 8},${-h - 16} L${a + 4},${-h - 6} Z" fill="${c.l}"/>`;
       if (t === 5) s += `<path class="o rune" d="M${a},${-h + 2} C${a - 12},${-h - 4} ${a - 18},${-h + 6} ${a - 20},${-h + 14} C${a - 12},${-h + 10} ${a - 6},${-h + 12} ${a},${-h + 10} Z" fill="${c.g}"/>`;
