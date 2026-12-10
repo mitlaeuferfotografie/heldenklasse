@@ -89,3 +89,11 @@
 @keyframes hk-irrlicht { 0%, 100% { transform: translate(0, 0) scale(1); opacity: .9; } 50% { transform: translate(6px, -10px) scale(1.3); opacity: .75; } }
 .boss-svg .flamme-b { transform-box: fill-box; transform-origin: 50% 100%; animation: hk-flammeb 1s ease-in-out infinite; }
 @keyframes hk-flammeb { 50% { transform: scale(1.08, 1.15) skewX(4deg); } }
+/* schwebende Begleiter */
+.held-svg .begl-flug { animation: hk-flug 2.2s ease-in-out infinite; }
+@keyframes hk-flug { 50% { transform: translateY(-7px); } }
+.held-svg .fluegel-l, .held-svg .fluegel-r { transform-box: fill-box; animation: hk-fluegel 1.1s ease-in-out infinite; }
+.held-svg .fluegel-l { transform-origin: 100% 100%; }
+.held-svg .fluegel-r { transform-origin: 0% 100%; animation-name: hk-fluegel-r; }
+@keyframes hk-fluegel { 50% { transform: rotate(12deg) scaleY(.85); } }
+@keyframes hk-fluegel-r { 50% { transform: rotate(-12deg) scaleY(.85); } }

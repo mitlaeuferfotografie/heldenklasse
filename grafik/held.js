@@ -512,9 +512,17 @@
   /* ---------- Begleiter ---------- */
   function begleiter(t) {
     if (t < 0) return '';
-    let s = `<g transform="translate(-104,0)">`;
-    s += `<path class="o" d="M-26,0 L-21,-14 L-5,-19 L15,-16 L23,0 Z" fill="#6c6f7d"/><path d="M-5,-19 L15,-16 L10,-10 L-4,-12 Z" fill="#8a8d9b"/>`;
-    s += `<g class="begl">`;
+    // Begleiter wachsen mit der Stufe; Phönix und Drache schweben frei
+    const k = [0.95, 1.05, 1.15, 1.3, 1.3, 1.35][t];
+    const fliegt = t >= 4;
+    const dy = fliegt ? -40 : 18 * (k - 1);
+    let s = `<g transform="translate(${fliegt ? -96 : -104},0)">`;
+    if (fliegt) {
+      s += `<ellipse cx="0" cy="-2" rx="${16 * k}" ry="4" fill="#000" opacity=".22"/>`;
+    } else {
+      s += `<path class="o" d="M-26,0 L-21,-14 L-5,-19 L15,-16 L23,0 Z" fill="#6c6f7d"/><path d="M-5,-19 L15,-16 L10,-10 L-4,-12 Z" fill="#8a8d9b"/>`;
+    }
+    s += `<g class="${fliegt ? 'begl-flug' : 'begl'}"><g transform="translate(0,${dy.toFixed(1)}) scale(${k})">`;
     if (t === 0) {
       // Spatz
       s += `<path class="o" d="M-12,-30 L-24,-26 L-12,-22 Z" fill="#6b4426"/>`;
@@ -541,7 +549,11 @@
       s += `<path class="o" d="M-6,-50 L-6,-66 L2,-56 L10,-66 L12,-50 Q20,-46 24,-44 Q16,-38 4,-40 Q-6,-42 -6,-50 Z" fill="#e07a2e"/>`;
       s += `<path d="M12,-46 Q20,-45 24,-44 Q16,-40 10,-41 Z" fill="#fff4e4"/>` + kreis(24, -44, 2.2, OL, '') + kreis(7, -51, 1.9, OL, '');
     } else if (t === 4) {
-      // Phönixküken
+      // Phönix mit Flammenflügeln
+      s += `<path class="o" d="M-10,-26 Q-40,-14 -56,-2 Q-38,-8 -30,-6 Q-46,6 -52,16 Q-30,2 -12,-18 Z" fill="#ff8a2e"/>`;
+      s += `<path d="M-14,-24 Q-36,-12 -46,-2" fill="none" stroke="#fff3a0" stroke-width="2"/>`;
+      s += `<g class="fluegel-r"><path class="o" d="M4,-36 Q18,-74 44,-82 Q34,-66 46,-62 Q30,-54 40,-44 Q22,-42 8,-28 Z" fill="#ffb02e"/><path d="M8,-36 Q20,-62 36,-72" fill="none" stroke="#fff3a0" stroke-width="2.5"/></g>`;
+      s += `<g class="fluegel-l"><path class="o" d="M-4,-36 Q-22,-70 -46,-76 Q-36,-62 -48,-56 Q-32,-50 -40,-40 Q-22,-40 -8,-28 Z" fill="#e8452e"/></g>`;
       s += `<g class="flamme"><path class="o" d="M-2,-50 L-8,-68 L0,-60 L4,-74 L8,-58 L16,-66 L12,-48 Z" fill="#ffb02e"/><path d="M2,-52 L4,-64 L8,-54 Z" fill="#fff3a0"/></g>`;
       s += `<path class="o" d="M-12,-30 L-28,-34 L-22,-26 L-30,-20 L-12,-22 Z" fill="#ffb02e"/>`;
       s += `<ellipse class="o" cx="0" cy="-30" rx="13" ry="12" fill="#e8452e"/>` + kreis(6, -44, 9, '#e8452e');
@@ -551,13 +563,15 @@
     } else {
       // Drachenküken
       s += `<path class="o" d="M-10,-20 Q-30,-18 -36,-30 L-30,-28 L-34,-36 Q-22,-26 -8,-28 Z" fill="#6a4ab8"/>`;
-      s += `<path class="o" d="M-8,-40 L-28,-56 L-22,-46 L-30,-44 L-20,-40 L-24,-34 L-6,-34 Z" fill="#8d6fe0"/>`;
+      s += `<g class="fluegel-l"><path class="o" d="M-6,-40 Q-30,-84 -56,-82 L-48,-70 L-60,-64 L-46,-56 L-54,-46 L-38,-44 Q-22,-36 -6,-32 Z" fill="#8d6fe0"/><path d="M-8,-38 L-50,-76 M-10,-36 L-52,-60 M-12,-34 L-44,-46" stroke="#5a3fa8" stroke-width="1.6"/></g>`;
+      s += `<g class="fluegel-r"><path class="o" d="M6,-40 Q22,-80 44,-86 L40,-72 L52,-70 L42,-60 L50,-52 L34,-50 Q20,-40 8,-34 Z" fill="#7a5cd0"/></g>`;
       s += `<ellipse class="o" cx="0" cy="-30" rx="13" ry="13" fill="#6a4ab8"/><ellipse cx="3" cy="-26" rx="7" ry="8" fill="#f0d070"/>`;
       s += `<path class="o" d="M-2,-46 Q6,-58 18,-52 Q26,-50 26,-44 Q20,-38 6,-40 Q-4,-40 -2,-46 Z" fill="#6a4ab8"/>`;
       s += `<path class="o" d="M2,-54 L-2,-64 L6,-56 Z M10,-55 L10,-66 L14,-55 Z" fill="#f0d070" style="stroke-width:2"/>`;
-      s += kreis(12, -48, 2.6, '#9ff3ff', 'o rune') + `<g class="rauchwolke"><circle cx="30" cy="-46" r="3" fill="#cfd2dc" opacity=".8"/><circle cx="35" cy="-50" r="2" fill="#cfd2dc" opacity=".6"/></g>`;
+      s += kreis(12, -48, 2.6, '#9ff3ff', 'o rune');
+      s += `<g class="flamme"><path class="o" d="M26,-45 Q36,-52 46,-44 Q40,-44 44,-38 Q36,-40 34,-34 Q30,-42 26,-41 Z" fill="#9ff3ff" style="stroke-width:2"/><path d="M30,-44 Q36,-46 40,-43" fill="none" stroke="#fff" stroke-width="1.6"/></g>`;
     }
-    return s + `</g></g>`;
+    return s + `</g></g></g>`;
   }
 
   /* ---------- Effekte für den Heldenglanz ---------- */
@@ -620,10 +634,11 @@
     brust: '-100 -240 200 165',
     beine: '-70 -130 140 125',
     fuesse: '-70 -52 140 58',
-    begleiter: '-150 -95 95 100',
+    begleiter: '-185 -175 170 182',
   };
   HK.grafik.itemVorschau = function (slot, tier, look) {
     if (slot === 'haende') return HK.grafik.schwert(tier);
+    if (slot === 'begleiter') return `<svg viewBox="${tier >= 4 ? '-175 -150 150 158' : '-152 -108 96 114'}" xmlns="http://www.w3.org/2000/svg">${begleiter(tier)}</svg>`;
     const ausr = { kopf: -1, brust: -1, beine: -1, fuesse: -1, haende: -1, begleiter: -1 };
     ausr[slot] = tier;
     if (slot === 'brust') ausr.haende = -2; // kein Schwert im Weg
