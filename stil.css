@@ -238,3 +238,29 @@ input[type=range] { width: 30vh; }
 #ruhe:not(.versteckt) ~ #ecke #eckeRing { opacity: .35; transform: scale(.6); animation: hk-ecke-puls 2.4s ease-in-out infinite; }
 #ruhe:not(.versteckt) ~ #ecke.laedt #eckeRing { animation: hk-ring 1.2s linear forwards; }
 @keyframes hk-ecke-puls { 50% { opacity: .7; transform: scale(.75); } }
+
+/* Ausrüstungskammer */
+.kammer { display: flex; gap: 2.6vh; align-items: stretch; text-align: left; width: 150vh; max-width: 90vw; }
+.kammer-held { flex: 0 0 38vh; height: 68vh; background: linear-gradient(#cfe2ee, #e8dcc0); border: .45vh solid #1b1b22; border-radius: 2vh; }
+.kammer-held svg { width: 100%; height: 100%; }
+.kammer-rechts { flex: 1; display: flex; flex-direction: column; gap: 1.6vh; min-width: 0; }
+.kammer-reiterleiste { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1vh; }
+.kammer-reiter { padding: .6vh; border-radius: 1.4vh; border: .4vh solid #1b1b22; background: #fff; display: flex; flex-direction: column; align-items: center; box-shadow: 0 .4vh 0 rgba(0,0,0,.25); }
+.kammer-reiter .bild { width: 100%; height: 8vh; }
+.kammer-reiter .bild svg { width: 100%; height: 100%; }
+.kammer-reiter span { font-size: 2vh; font-weight: bold; }
+.kammer-reiter small { font-size: 1.5vh; color: #666; }
+.kammer-reiter.an { background: #2f55a8; color: #fff; }
+.kammer-reiter.an small { color: #d8e4ff; }
+.kammer-reiter.an .bild { background: #fff; border-radius: 1vh; }
+.kammer-teile { flex: 1; display: flex; gap: 1.4vh; flex-wrap: wrap; align-content: flex-start; overflow-y: auto; }
+.kammer-leer { font-size: 2.4vh; color: #887; padding: 2vh; }
+.kammer-teil { width: 21vh; padding: 1vh; border-radius: 1.6vh; border: .55vh solid var(--selt); background: #fff; display: flex; flex-direction: column; align-items: center; gap: .3vh; box-shadow: 0 .4vh 0 rgba(0,0,0,.25); position: relative; }
+.kammer-teil .selt { font-size: 1.5vh; font-weight: bold; text-transform: uppercase; letter-spacing: .08em; }
+.kammer-teil .bild { width: 18vh; height: 15vh; }
+.kammer-teil .bild svg { width: 100%; height: 100%; }
+.kammer-teil span { font-size: 2.1vh; font-weight: bold; text-align: center; line-height: 1.15; }
+.kammer-teil small { font-size: 1.6vh; color: #555; text-align: center; line-height: 1.2; }
+.kammer-teil.an { background: #fff3b0; outline: .5vh solid #1b1b22; outline-offset: .2vh; }
+.kammer-teil.an::after { content: "angelegt"; position: absolute; top: -1.4vh; right: -1vh; font-size: 1.6vh; font-weight: bold; color: #fff; background: #2f55a8; border: .3vh solid #1b1b22; border-radius: 1vh; padding: .1vh .9vh; }
+.kammer-boni { font-size: 2vh; background: #fff; border: .35vh solid #1b1b22; border-radius: 1.4vh; padding: 1vh 1.4vh; line-height: 1.4; }

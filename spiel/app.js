@@ -190,7 +190,7 @@
       : `<p>Noch keine Gruppe angelegt. Lege mit „Neue Gruppe“ den ersten Helden an.</p>`;
     const k = modal(
       `<h2>Welche Gruppe ist jetzt dran?</h2>${liste}<div class="zeile">` +
-      `<button class="knopf blau" data-x="neu">+ Neue Gruppe</button><button class="knopf zweit" data-x="einst">Einstellungen</button>` +
+      `<button class="knopf blau" data-x="neu">+ Neue Gruppe</button>${Z.gruppen.length ? '<button class="knopf zweit" data-x="ausr">Ausrüstung</button>' : ''}<button class="knopf zweit" data-x="einst">Einstellungen</button>` +
       `<button class="knopf zweit" data-x="voll">Vollbild</button><button class="knopf zweit" data-x="sperren">Sperren</button></div>`
     );
     k.onclick = (e) => {
@@ -198,6 +198,7 @@
       if (!b || !k.contains(b)) return;
       if (b.dataset.id) stundeStarten(b.dataset.id);
       else if (b.dataset.x === 'neu') gruppeFormular();
+      else if (b.dataset.x === 'ausr') ausruestungWahl();
       else if (b.dataset.x === 'einst') einstellungen();
       else if (b.dataset.x === 'voll') { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); }
       else if (b.dataset.x === 'sperren') sperren();
@@ -219,6 +220,75 @@
       else if (b.dataset.x === 'pause') sperren();
       else if (b.dataset.x === 'weiter') modalZu();
     };
+  }
+
+  /* ---------- Ausrüstungskammer ---------- */
+  function ausruestungWahl() {
+    if (Z.gruppen.length === 1) return ausruestungKammer(Z.gruppen[0]);
+    const k = modal(
+      `<h2>Wessen Ausrüstung?</h2><div class="gruppen">${Z.gruppen.map((g) => `<button data-id="${g.id}">${esc(g.name)}<small style="color:#555">${esc(g.held.name)}</small></button>`).join('')}</div>` +
+      `<div class="zeile"><button class="knopf zweit" data-x="zurueck">Zurück</button></div>`
+    );
+    k.onclick = (e) => {
+      const b = e.target.closest('button');
+      if (!b || !k.contains(b)) return;
+      if (b.dataset.id) ausruestungKammer(Z.gruppen.find((g) => g.id === b.dataset.id));
+      else lehrerMenue();
+    };
+  }
+
+  const kurzBonus = (b) => (b.art === 'wert' ? `+1 ${HK.wert(b.wert).name}` : b.art === 'schaden' ? `+${b.n} Schaden` : 'Truhenglück');
+  function ausruestungKammer(g) {
+    if (g.offeneStunde) {
+      return hinweis('Erst die Rückschau', `<p>Bei ${esc(g.name)} ist noch eine Stunde offen. Umziehen geht erst nach der Rückschau.</p>`).then(lehrerMenue);
+    }
+    let platz = (HK.PLAETZE.find((pl) => L.gefunden(g, pl.id).length > 1) || HK.PLAETZE[0]).id;
+    const zeichne = () => {
+      const look = g.held.look;
+      // aktive Boni
+      const boni = [];
+      HK.PLAETZE.forEach((pl) => {
+        const t = g.ausr[pl.id];
+        if (t >= 0) { const it = HK.item(pl.id, t); if (it.bonus) boni.push(kurzBonus(it.bonus)); }
+      });
+      const setTeile = HK.SET.plaetze.filter((s) => g.ausr[s] >= HK.SET.stufe).length;
+      const setGefunden = HK.SET.plaetze.filter((s) => L.besteStufe(g, s) >= HK.SET.stufe).length;
+      if (setGefunden > 0) boni.push(setTeile === HK.SET.plaetze.length ? `${HK.SET.name} komplett: +${HK.SET.bonus}` : `${HK.SET.name}: ${setTeile} von ${HK.SET.plaetze.length} Teilen`);
+      const reiter = HK.PLAETZE.map((pl) => {
+        const t = g.ausr[pl.id], n = L.gefunden(g, pl.id).length;
+        return `<button class="kammer-reiter${pl.id === platz ? ' an' : ''}" data-platz="${pl.id}"><div class="bild">${t >= 0 ? G.itemVorschau(pl.id, t, look) : ''}</div><span>${pl.name}</span><small>${n} gefunden</small></button>`;
+      }).join('');
+      const stufen = L.gefunden(g, platz);
+      const teile = stufen.length
+        ? stufen.map((t) => {
+          const it = HK.item(platz, t), sel = it.seltenheit;
+          return `<button class="kammer-teil${g.ausr[platz] === t ? ' an' : ''}" data-t="${t}" style="--selt:${sel.farbe}">` +
+            `<div class="selt" style="color:${sel.id === 'gewoehnlich' ? '#777' : sel.farbe}">${sel.name}</div>` +
+            `<div class="bild">${G.itemVorschau(platz, t, look)}</div><span>${esc(it.name)}</span><small>${it.bonus ? HK.bonusText(it.bonus) : 'nur Aussehen'}</small></button>`;
+        }).join('')
+        : `<div class="kammer-leer">Für diesen Platz wurde noch nichts gefunden.</div>`;
+      const k = modal(
+        `<h2>Ausrüstung: ${esc(g.held.name)}</h2>` +
+        `<div class="kammer"><div class="kammer-held">${G.held({ look, ausr: g.ausr, id: 'kammer', effekte: false, viewBox: '-160 -340 310 348' })}</div>` +
+        `<div class="kammer-rechts"><div class="kammer-reiterleiste">${reiter}</div><div class="kammer-teile">${teile}</div>` +
+        `<div class="kammer-boni"><b>Aktive Boni:</b> ${boni.length ? boni.join(' · ') : 'noch keine'}</div></div></div>` +
+        `<div class="zeile" style="margin-top:1.6vh"><button class="knopf blau" data-x="fertig">Fertig</button></div>`
+      );
+      k.onclick = (e) => {
+        const b = e.target.closest('button');
+        if (!b || !k.contains(b)) return;
+        if (b.dataset.platz) { platz = b.dataset.platz; HK.klang.klick(); zeichne(); }
+        else if (b.dataset.t !== undefined) {
+          const t = +b.dataset.t;
+          if (g.ausr[platz] === t) return;
+          g.ausr[platz] = t;
+          speichern();
+          HK.klang.klick();
+          zeichne();
+        } else if (b.dataset.x === 'fertig') lehrerMenue();
+      };
+    };
+    zeichne();
   }
 
   /* ---------- Neue Gruppe ---------- */

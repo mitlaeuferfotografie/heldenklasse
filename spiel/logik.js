@@ -105,13 +105,27 @@
   };
 
   /* ---------- Truhe ---------- */
+  // Höchste Stufe, die die Gruppe für einen Platz je gefunden hat (auch wenn gerade etwas anderes angelegt ist)
+  L.besteStufe = function (g, slot) {
+    let m = g.ausr[slot];
+    (g.besitz || []).forEach((k) => { const [s2, t] = k.split('-'); if (s2 === slot) m = Math.max(m, +t); });
+    return m;
+  };
+  // Alle gefundenen Stufen eines Platzes, aufsteigend
+  L.gefunden = function (g, slot) {
+    const set = new Set();
+    (g.besitz || []).forEach((k) => { const [s2, t] = k.split('-'); if (s2 === slot) set.add(+t); });
+    if (g.ausr[slot] >= 0) set.add(g.ausr[slot]);
+    return [...set].sort((a, b) => a - b);
+  };
+
   L.truheZiehen = function (g, gross) {
     const glueck = g.glueck;
     g.glueck = false;
     let maxT = Math.min(5, 1 + Math.floor(g.level / 6) + (gross ? 1 : 0));
     const mindest = gross || glueck ? 2 : 0;
     const kandidaten = (grenze) =>
-      HK.PLAETZE.map((pl) => ({ slot: pl.id, tier: Math.max(g.ausr[pl.id] + 1, mindest) })).filter((k) => k.tier <= grenze && k.tier <= 5);
+      HK.PLAETZE.map((pl) => ({ slot: pl.id, tier: Math.max(L.besteStufe(g, pl.id) + 1, mindest) })).filter((k) => k.tier <= grenze && k.tier <= 5);
     let k = kandidaten(maxT);
     if (!k.length) k = kandidaten(5);
     if (!k.length) return null;
@@ -119,7 +133,7 @@
     // Glückssprung: mit Truhen-Boni wahrscheinlicher
     const truhenBoni = HK.PLAETZE.filter((pl) => g.ausr[pl.id] >= 0 && (HK.item(pl.id, g.ausr[pl.id]).bonus || {}).art === 'truhe').length;
     if (wahl.tier < 5 && wahl.tier < maxT && Math.random() < 0.15 + 0.1 * truhenBoni) wahl.tier += 1;
-    g.ausr[wahl.slot] = Math.max(g.ausr[wahl.slot], wahl.tier);
+    g.ausr[wahl.slot] = wahl.tier; // das neue Teil ist besser als alles Bisherige und wird angelegt
     if (!g.besitz.includes(`${wahl.slot}-${wahl.tier}`)) g.besitz.push(`${wahl.slot}-${wahl.tier}`);
     return HK.item(wahl.slot, wahl.tier);
   };
