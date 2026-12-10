@@ -367,11 +367,17 @@
     const nase = `<rect class="o" x="11" y="-226" width="5" height="15" fill="${c.d}"/>`;
     if (t === 0) {
       s += `<path class="o" d="M-18,-228 Q-17,-251 3,-252 Q23,-251 22,-228 Z" fill="${c.m}"/>`;
-      s += `<path d="M3,-251 L3,-229" stroke="${c.l}" stroke-width="1.6" stroke-dasharray="3 3"/>`;
-      s += `<path class="o" d="M-19,-230 L24,-230 L30,-226 L-19,-226 Z" fill="${c.d}"/>`;
+      s += `<path d="M3,-251 L3,-229 M-9,-248 Q-14,-238 -13,-229" fill="none" stroke="${c.l}" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+      s += `<path class="o" d="M-19,-232 L-21,-210 Q-15,-203 -8,-210 L-7,-231 Z" fill="${c.d}"/>`;
+      s += `<path d="M-14,-208 Q-10,-200 -4,-199" fill="none" stroke="#3b2a1a" stroke-width="1.6"/>`;
+      s += `<path class="o" d="M-19,-231 L22,-231 Q30,-230 32,-224 L-19,-226 Z" fill="${c.d}"/>`;
+      s += kreis(3, -253, 3, c.d);
       return s;
     }
-    if (t === 2) s += `<g class="busch"><path class="o" d="M2,-252 C-6,-282 -42,-284 -56,-256 C-40,-266 -18,-262 -4,-246 Z" fill="${c.t}"/></g>`;
+    if (t === 2) {
+      s += `<g class="busch"><path class="o" d="M2,-252 C-4,-292 -52,-298 -66,-258 C-46,-272 -20,-266 -4,-246 Z" fill="${c.t}"/><path d="M-4,-258 C-12,-282 -40,-286 -54,-266" fill="none" stroke="#5f8ae0" stroke-width="3"/></g>`;
+      s += `<path class="o" d="M-21,-230 L-26,-204 L-10,-201 L-10,-228 Z" fill="${c.d}"/>`;
+    }
     if (t === 3) {
       // große Flügel
       s += `<path class="o" d="M-14,-236 C-44,-246 -66,-270 -64,-302 C-54,-286 -46,-282 -40,-284 C-42,-274 -38,-266 -30,-262 C-34,-256 -28,-250 -10,-246 Z" fill="#f4f1e6"/>`;
@@ -384,9 +390,23 @@
       s += `<path class="o" d="M20,-242 Q48,-252 52,-288 Q38,-266 16,-254 Z" fill="#e0a83a"/>`;
       s += `<g class="busch"><path class="o" d="M-6,-252 C-16,-286 2,-300 -4,-334 C16,-306 26,-282 14,-252 Z" fill="${c.g}"/><path d="M0,-256 C-6,-280 4,-294 2,-316 C12,-296 16,-278 10,-256 Z" fill="#fff" opacity=".6"/></g>`;
     }
+    if (t === 1) {
+      // Spangenhelm: spitz zulaufend, mit Nieten und langem Nasal
+      s += `<path class="o" d="M-19,-226 Q-17,-248 3,-270 Q23,-248 23,-226 Z" fill="${c.m}"/>`;
+      s += `<path d="M-12,-245 Q-17,-236 -17,-227 L-9,-227 Q-9,-240 -2,-258 Z" fill="${c.d}"/>`;
+      s += `<path d="M3,-268 L3,-229 M-8,-250 L-11,-229 M14,-250 L17,-229" stroke="${c.d}" stroke-width="2.5"/>`;
+      s += rand + `<rect class="o" x="11" y="-226" width="5" height="20" rx="1.5" fill="${c.d}"/>`;
+      for (let x = -16; x <= 22; x += 6.5) s += kreis(x, -226, 1.4, c.l, '');
+      return s;
+    }
     s += kuppel + rand;
-    if (t === 1) s += nase + kreis(-14, -226, 1.4, c.l, '') + kreis(20, -226, 1.4, c.l, '');
-    if (t === 2) s += nase + `<path class="o" d="M-19,-226 L-19,-208 L-9,-205 L-8,-226 Z" fill="${c.m}"/>`;
+    if (t === 2) {
+      s += `<path class="o" d="M-19,-226 L-19,-208 L-9,-205 L-8,-226 Z" fill="${c.m}"/>`;
+      // hochgeklapptes Visier mit Sehschlitzen
+      s += `<path class="o" d="M-17,-234 Q4,-244 28,-238 L34,-248 Q6,-258 -14,-246 Z" fill="${c.l}"/>`;
+      s += `<path d="M-6,-244 L22,-245 M-4,-249 L24,-250" stroke="${OL}" stroke-width="2" stroke-linecap="round"/>`;
+      s += kreis(-15, -238, 3, c.d);
+    }
     if (t === 3) s += nase + `<path d="M-14,-240 Q3,-250 20,-240" fill="none" stroke="${c.d}" stroke-width="2"/>` + kreis(12, -240, 3.5, c.g);
     if (t === 4) {
       // Krone aus Kristallzacken
@@ -510,7 +530,7 @@
 
   // Ausschnitt des Helden für die Truhe, auf den Platz des neuen Gegenstands gezoomt
   const AUSSCHNITT = {
-    kopf: '-95 -315 180 130',
+    kopf: '-100 -345 200 160',
     brust: '-85 -215 170 140',
     beine: '-70 -130 140 125',
     fuesse: '-70 -52 140 58',
