@@ -12,10 +12,10 @@
 
   HK.KLASSEN = [
     { id: 'ritter', name: 'Ritter', lieblingswert: 'mut', aktiv: true },
-    { id: 'magier', name: 'Magier', lieblingswert: 'willenskraft', aktiv: false },
-    { id: 'bogenschuetze', name: 'Bogenschütze', lieblingswert: 'fokus', aktiv: false },
-    { id: 'heiler', name: 'Heiler', lieblingswert: 'teamgeist', aktiv: false },
-    { id: 'barde', name: 'Barde', lieblingswert: 'harmonie', aktiv: false },
+    { id: 'magier', name: 'Magier', lieblingswert: 'willenskraft', aktiv: true },
+    { id: 'bogenschuetze', name: 'Bogenschütze', lieblingswert: 'fokus', aktiv: true },
+    { id: 'heiler', name: 'Heiler', lieblingswert: 'teamgeist', aktiv: true },
+    { id: 'barde', name: 'Barde', lieblingswert: 'harmonie', aktiv: true },
   ];
 
   // Richtwerte, nach der Testphase anpassen
@@ -78,8 +78,15 @@
       ['Phönixküken', W('mut')], ['Drachenküken', S(2)],
     ],
   };
-  HK.item = (slot, tier) => {
-    const e = HK.AUSRUESTUNG[slot][tier];
+  // Klassenwaffen ersetzen beim Platz „Hände“ das Schwert des Ritters
+  HK.WAFFEN = {
+    magier: [['Lehrlingsstab'], ['Eisenstab'], ['Stahlstab mit Saphir', S(1)], ['Goldener Mondstab', S(2)], ['Kristallstab', W('willenskraft')], ['Sternenstab', S(3)]],
+    bogenschuetze: [['Jagdbogen'], ['Eisenbogen'], ['Stahl-Reflexbogen', S(1)], ['Goldener Schwingenbogen', S(2)], ['Kristallbogen', W('fokus')], ['Sternenbogen', S(3)]],
+    heiler: [['Blätterstab'], ['Eisenring-Stab'], ['Stahlstab mit Herzstein', S(1)], ['Goldener Flügelstab', S(2)], ['Kristallblütenstab', W('teamgeist')], ['Sonnenstab', S(3)]],
+    barde: [['Kleine Laute'], ['Wanderlaute'], ['Stahlsaitenlaute', S(1)], ['Goldene Laute', S(2)], ['Kristalllaute', W('mut')], ['Sternenlaute', S(3)]],
+  };
+  HK.item = (slot, tier, klasse) => {
+    const e = slot === 'haende' && HK.WAFFEN[klasse] ? HK.WAFFEN[klasse][tier] : HK.AUSRUESTUNG[slot][tier];
     return { slot, tier, name: e[0], bonus: e[1] || null, seltenheit: HK.SELTENHEIT[tier] };
   };
   HK.bonusText = (b) => {

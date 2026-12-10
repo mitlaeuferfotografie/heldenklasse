@@ -255,6 +255,167 @@
     return s;
   }
 
+  /* ---------- Klassenwaffen (lokal: Griff im Ursprung, Waffe zeigt nach oben) ---------- */
+  const holzFarbe = (t) => ['#a8794a', '#8b5a33', '#5a3a24'][t + 1];
+  function herz(cx, cy, r, f, cls = 'o') {
+    return `<path class="${cls}" d="M${cx},${cy + r} C${cx - r * 1.6},${cy - r * 0.2} ${cx - r * 0.8},${cy - r * 1.5} ${cx},${cy - r * 0.6} C${cx + r * 0.8},${cy - r * 1.5} ${cx + r * 1.6},${cy - r * 0.2} ${cx},${cy + r} Z" fill="${f}"/>`;
+  }
+  // Zauberstab (Magier) und Heilstab (Heiler). H = Länge unterhalb der Hand
+  function stab(t, art, H) {
+    const T = [70, 78, 86, 94, 102, 110, 118][t + 1];
+    const c = t >= 2 ? mat(t) : null;
+    const w = 3.2 + Math.max(0, t) * 0.35;
+    const schaft = t <= 1 ? holzFarbe(t) : t === 2 ? c.d : c.m;
+    const magier = art === 'magier';
+    let s = '';
+    if (t >= 4) s += `<circle class="rune" cx="0" cy="${-T - 18}" r="${26 + (t - 4) * 8}" fill="${magier ? (t === 5 ? '#9ff3ff' : '#f07cff') : (t === 5 ? '#fff3a0' : '#bfffd0')}" opacity=".35"/>`;
+    s += `<rect class="o" x="${-w}" y="${-T}" width="${w * 2}" height="${T + H}" rx="${w}" fill="${schaft}"/>`;
+    if (t <= 0) s += `<path d="M${-w + 1.5},${-T + 10} L${-w + 1.5},${H - 10}" stroke="#000" stroke-width="1.4" opacity=".2"/>`;
+    if (t >= 1) {
+      const band = t === 1 ? '#8a8f9b' : t === 5 ? '#ffcf5a' : c.l;
+      for (let y = -T + 16; y < H - 10; y += 34) s += `<rect class="o" x="${-w - 1.5}" y="${y}" width="${w * 2 + 3}" height="5" fill="${band}" style="stroke-width:2"/>`;
+      s += `<rect class="o" x="${-w - 1}" y="${H - 8}" width="${w * 2 + 2}" height="8" fill="${band}" style="stroke-width:2"/>`;
+    }
+    if (t >= 0) s += `<rect class="o" x="${-w - 1}" y="-9" width="${w * 2 + 2}" height="18" rx="2" fill="${t >= 3 ? mat(t).t : '#6b4426'}" style="stroke-width:2"/>`;
+    const y = -T;
+    const vorKopf = s.length;
+    if (magier) {
+      const orb = [null, null, '#5fc6ff', '#5fc6ff', '#c04ce0', '#f07cff', '#9ff3ff'][t + 1];
+      const r = [0, 0, 7, 9, 10, 10, 12][t + 1];
+      const oy = y - r - 4;
+      if (t === -1) s += `<ellipse class="o" cx="0" cy="${y - 2}" rx="${w + 3}" ry="6" fill="${holzFarbe(0)}"/>`;
+      if (t === 0) s += glied(`M0,${y + 2} C-16,${y - 2} -14,${y - 24} 0,${y - 22} C10,${y - 20} 8,${y - 8} 0,${y - 10}`, holzFarbe(0), 5);
+      if (t === 1) s += glied(`M-1,${y} L-9,${y - 14} M1,${y} L9,${y - 14}`, '#8a8f9b', 3.5);
+      if (t === 2) s += glied(`M0,${y} Q-14,${y - 8} -8,${y - 22} M0,${y} Q14,${y - 8} 8,${y - 22} M0,${y} L0,${y - 6}`, c.l, 3.5);
+      if (t === 3) s += `<path class="o" d="M-4,${y + 2} Q-24,${y - 12} -14,${y - 36} Q-13,${y - 18} 0,${y - 8} Q13,${y - 18} 14,${y - 36} Q24,${y - 12} 4,${y + 2} Z" fill="${c.m}"/>`;
+      if (t === 4) {
+        s += `<path class="o" d="M-3,${y} L-16,${y - 34} L-6,${y - 18} Z" fill="${c.l}"/><path class="o" d="M3,${y} L16,${y - 34} L6,${y - 18} Z" fill="${c.l}"/>`;
+        s += `<path class="o" d="M-4,${y - 22} L0,${y - 50} L4,${y - 22} Z" fill="${c.l}"/>`;
+      }
+      if (t >= 1) {
+        if (t === 5) s += `<ellipse cx="0" cy="${oy}" rx="${r + 10}" ry="5" fill="none" stroke="#ffcf5a" stroke-width="2.5" transform="rotate(-20 0 ${oy})"/>`;
+        s += `<circle class="o${t >= 4 ? ' rune' : ''}" cx="0" cy="${oy}" r="${r}" fill="${orb}"/>`;
+        s += `<circle cx="${-r * 0.35}" cy="${oy - r * 0.35}" r="${r * 0.3}" fill="#fff" opacity=".75"/>`;
+        if (t === 5) {
+          s += `<path class="o" d="M0,${oy - r - 14} L2.5,${oy - r - 7} L9,${oy - r - 6} L4,${oy - r - 2} L5.5,${oy - r + 5} L0,${oy - r + 1} L-5.5,${oy - r + 5} L-4,${oy - r - 2} L-9,${oy - r - 6} L-2.5,${oy - r - 7} Z" fill="#ffcf5a" style="stroke-width:2"/>`;
+          for (let k = 0; k < 3; k++) s += `<circle class="funkeln" cx="${[-18, 17, -10][k]}" cy="${oy + [-6, 4, 14][k]}" r="2" fill="#fff" style="animation-delay:${k * 0.4}s"/>`;
+        }
+      }
+    } else {
+      const gruen = '#4caf50', gruenH = '#8fdc7a';
+      if (t === -1) {
+        s += glied(`M0,${y + 4} L-8,${y - 10} M0,${y + 2} L6,${y - 8}`, holzFarbe(0), 3);
+        s += `<ellipse class="o" cx="-11" cy="${y - 14}" rx="4" ry="7" fill="${gruen}" transform="rotate(-30 -11 ${y - 14})" style="stroke-width:2"/>`;
+      }
+      if (t === 0) {
+        [[-10, -8, -40], [0, -14, 0], [10, -8, 40]].forEach(([dx, dy, rot]) => {
+          s += `<ellipse class="o" cx="${dx}" cy="${y + dy}" rx="5" ry="10" fill="${gruen}" transform="rotate(${rot} ${dx} ${y + dy})" style="stroke-width:2"/>`;
+        });
+      }
+      if (t === 1) {
+        s += `<circle cx="0" cy="${y - 12}" r="10" fill="none" stroke="${OL}" stroke-width="8"/><circle cx="0" cy="${y - 12}" r="10" fill="none" stroke="#8a8f9b" stroke-width="4"/>`;
+        s += kreis(0, y - 12, 4, gruenH);
+      }
+      if (t === 2) {
+        s += `<path d="M0,${y - 2} C-22,${y - 14} -12,${y - 36} 0,${y - 24} C12,${y - 36} 22,${y - 14} 0,${y - 2} Z" fill="none" stroke="${OL}" stroke-width="8"/><path d="M0,${y - 2} C-22,${y - 14} -12,${y - 36} 0,${y - 24} C12,${y - 36} 22,${y - 14} 0,${y - 2} Z" fill="none" stroke="${c.l}" stroke-width="4"/>`;
+        s += kreis(0, y - 16, 5, gruenH);
+      }
+      if (t === 3) {
+        s += `<path class="o" d="M-6,${y - 10} Q-26,${y - 30} -36,${y - 18} Q-28,${y - 16} -30,${y - 8} Q-20,${y - 10} -6,${y - 4} Z" fill="#fff6dc"/>`;
+        s += `<path class="o" d="M6,${y - 10} Q26,${y - 30} 36,${y - 18} Q28,${y - 16} 30,${y - 8} Q20,${y - 10} 6,${y - 4} Z" fill="#fff6dc"/>`;
+        s += herz(0, y - 12, 10, '#ff6b8a');
+      }
+      if (t === 4) {
+        for (let k = 0; k < 5; k++) {
+          const a = -90 + (k - 2) * 36;
+          s += `<ellipse class="o" cx="0" cy="${y - 22}" rx="6" ry="14" fill="${c.l}" transform="rotate(${a + 90} 0 ${y - 8})" style="stroke-width:2"/>`;
+        }
+        s += kreis(0, y - 14, 6, '#f07cff', 'o rune');
+      }
+      if (t === 5) {
+        let strahl = '';
+        for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; strahl += `M${(Math.cos(a) * 12).toFixed(1)},${(y - 20 + Math.sin(a) * 12).toFixed(1)} L${(Math.cos(a) * 21).toFixed(1)},${(y - 20 + Math.sin(a) * 21).toFixed(1)} `; }
+        s += `<path class="rune" d="${strahl}" stroke="#ffcf5a" stroke-width="3" stroke-linecap="round"/>`;
+        s += `<path class="o" d="M-12,${y - 14} Q-34,${y - 40} -44,${y - 24} Q-34,${y - 20} -36,${y - 10} Q-24,${y - 10} -10,${y - 6} Z" fill="#fff6dc"/>`;
+        s += `<path class="o" d="M12,${y - 14} Q34,${y - 40} 44,${y - 24} Q34,${y - 20} 36,${y - 10} Q24,${y - 10} 10,${y - 6} Z" fill="#fff6dc"/>`;
+        s += kreis(0, y - 20, 12, '#ffcf5a') + herz(0, y - 20, 6, '#ff6b8a', '');
+      }
+    }
+    const gr = 1.35 + Math.max(0, t) * 0.05;
+    s = s.slice(0, vorKopf) + `<g transform="translate(0,${y}) scale(${gr.toFixed(2)}) translate(0,${-y})">` + s.slice(vorKopf) + '</g>';
+    return s;
+  }
+
+  // Bogen (Bogenschütze): senkrecht, Griff im Ursprung, Bauch zeigt nach links
+  function bogen(t) {
+    const B = [56, 62, 68, 74, 80, 86, 92][t + 1];
+    const c = t >= 2 ? mat(t) : null;
+    const holz = t <= 1 ? holzFarbe(t) : t === 5 ? c.l : c.m;
+    const bauch = B * 0.55;
+    let s = '';
+    const limb = t >= 2
+      ? `M10,${-B - 4} Q2,${-B + 2} 0,${-B + 6} Q${-bauch},${-B * 0.4} -6,0 Q${-bauch},${B * 0.4} 0,${B - 6} Q2,${B - 2} 10,${B + 4}`
+      : `M3,${-B} Q${-bauch},${-B * 0.45} -6,0 Q${-bauch},${B * 0.45} 3,${B}`;
+    if (t >= 4) s += `<path class="rune" d="${limb}" fill="none" stroke="${t === 5 ? '#9ff3ff' : '#f07cff'}" stroke-width="16" stroke-linecap="round" opacity=".3"/>`;
+    const sy = t >= 2 ? B - 6 : B;
+    s += `<path ${t === 5 ? 'class="rune" ' : ''}d="M${t >= 2 ? 0 : 3},${-sy} L${t >= 2 ? 0 : 3},${sy}" stroke="${t === 5 ? '#9ff3ff' : '#efe6cc'}" stroke-width="${t === 5 ? 2.4 : 1.6}"/>`;
+    s += glied(limb, holz, 5 + Math.max(0, t) * 0.5);
+    if (t === 1) s += kreis(3, -B, 3, '#8a8f9b') + kreis(3, B, 3, '#8a8f9b');
+    if (t === 3) {
+      s += `<path class="o" d="M-10,-10 Q-30,-24 -38,-12 Q-30,-10 -32,-4 Q-22,-6 -10,-2 Z" fill="#fff6dc"/>`;
+      s += `<path class="o" d="M-10,10 Q-30,24 -38,12 Q-30,10 -32,4 Q-22,6 -10,2 Z" fill="#fff6dc"/>`;
+    }
+    if (t === 4) {
+      s += `<path class="o" d="M${-bauch * 0.55},${-B * 0.45} L${-bauch * 0.55 - 14},${-B * 0.5} L${-bauch * 0.55 - 2},${-B * 0.36} Z" fill="${c.l}"/>`;
+      s += `<path class="o" d="M${-bauch * 0.55},${B * 0.45} L${-bauch * 0.55 - 14},${B * 0.5} L${-bauch * 0.55 - 2},${B * 0.36} Z" fill="${c.l}"/>`;
+    }
+    if (t === 5) {
+      [-1, 1].forEach((sg) => { s += `<path class="o rune" d="M10,${sg * (B + 4) - 7} L12,${sg * (B + 4) - 2} L17,${sg * (B + 4)} L12,${sg * (B + 4) + 2} L10,${sg * (B + 4) + 7} L8,${sg * (B + 4) + 2} L3,${sg * (B + 4)} L8,${sg * (B + 4) - 2} Z" fill="#ffcf5a" style="stroke-width:1.5"/>`; });
+    }
+    s += `<rect class="o" x="-11" y="-9" width="9" height="18" rx="2" fill="${t >= 3 ? c.t : '#6b4426'}" style="stroke-width:2"/>`;
+    return s;
+  }
+
+  // Laute (Barde): Hals im Ursprung, Körper zeigt nach oben
+  function laute(t) {
+    const c = t >= 2 ? mat(t) : null;
+    const holz = t < 0 ? '#c9955e' : t === 0 ? '#b07a4c' : t === 1 ? '#8b5a33' : t === 2 ? '#9a6a3a' : c.m;
+    const k = 1 + Math.max(0, t) * 0.07;
+    const rx = 19 * k, ry = 24 * k, cy = -46 - ry;
+    let s = '';
+    if (t >= 4) s += `<ellipse class="rune" cx="0" cy="${cy}" rx="${rx + 12}" ry="${ry + 12}" fill="${t === 5 ? '#9ff3ff' : '#f07cff'}" opacity=".3"/>`;
+    // Wirbelkasten und Hals
+    s += `<path class="o" d="M-5,30 L5,30 L10,46 L0,48 Z" fill="#5a3a20"/>`;
+    s += kreis(9, 36, 2, '#e8d4a8', '') + kreis(10, 42, 2, '#e8d4a8', '');
+    s += `<rect class="o" x="-4.5" y="${cy + ry - 6}" width="9" height="${36 - (cy + ry - 6)}" fill="${t >= 3 ? mat(t).d : '#5a3a20'}"/>`;
+    // Körper
+    s += `<path class="o" d="M0,${cy - ry} C${rx * 1.35},${cy - ry} ${rx * 1.15},${cy + ry * 0.85} 0,${cy + ry} C${-rx * 1.15},${cy + ry * 0.85} ${-rx * 1.35},${cy - ry} 0,${cy - ry} Z" fill="${holz}"/>`;
+    s += `<path d="M${-rx * 0.6},${cy - ry * 0.75} C${-rx * 1.05},${cy - ry * 0.2} ${-rx * 0.9},${cy + ry * 0.55} ${-rx * 0.2},${cy + ry * 0.85}" fill="none" stroke="#000" stroke-width="4" opacity=".15"/>`;
+    if (t >= 2) s += `<path d="M0,${cy - ry + 3} C${rx * 1.25},${cy - ry + 3} ${rx * 1.05},${cy + ry * 0.8} 0,${cy + ry - 3} C${-rx * 1.05},${cy + ry * 0.8} ${-rx * 1.25},${cy - ry + 3} 0,${cy - ry + 3} Z" fill="none" stroke="${t === 2 ? '#5fc6ff' : c.t}" stroke-width="2.5" ${t === 5 ? 'class="rune"' : ''}/>`;
+    // Schallloch mit Rosette
+    const sl = cy + ry * 0.25;
+    s += kreis(0, sl, 6 * k, '#2a1a10');
+    if (t >= 0) s += `<circle cx="0" cy="${sl}" r="${8.5 * k}" fill="none" stroke="${t >= 3 ? c.t : '#e8d4a8'}" stroke-width="1.8" stroke-dasharray="2.5 2"/>`;
+    // Steg und Saiten
+    s += `<rect class="o" x="-9" y="${cy - ry * 0.55}" width="18" height="4" fill="#3b2a1a" style="stroke-width:1.5"/>`;
+    s += `<path d="M-2,32 L-2,${cy - ry * 0.5} M0,32 L0,${cy - ry * 0.5} M2,32 L2,${cy - ry * 0.5}" stroke="${t === 5 ? '#9ff3ff' : '#f4ecd6'}" stroke-width=".9"/>`;
+    if (t === 1) s += kreis(0, cy - ry + 4, 3, '#8a8f9b');
+    if (t >= 3) s += `<path class="o" d="M0,${cy - ry - 8} L4,${cy - ry - 1} L0,${cy - ry + 4} L-4,${cy - ry - 1} Z" fill="${c.g}" style="stroke-width:2"/>`;
+    if (t >= 3) {
+      // schwebende Noten
+      const note = (x, y2, d) => `<g class="funkeln" style="animation-delay:${d}s"><ellipse cx="${x}" cy="${y2}" rx="4" ry="3" fill="${t === 5 ? '#9ff3ff' : '#ffcf5a'}" stroke="${OL}" stroke-width="1.5" transform="rotate(-20 ${x} ${y2})"/><path d="M${x + 3.5},${y2 - 1} L${x + 3.5},${y2 - 14} L${x + 9},${y2 - 11}" fill="none" stroke="${OL}" stroke-width="2"/></g>`;
+      s += note(rx + 14, cy - 6, 0) + note(-rx - 12, cy - 18, 0.6) + (t >= 4 ? note(rx + 6, cy - ry - 8, 1.1) : '');
+    }
+    return s;
+  }
+
+  function waffeLokal(kl, t, H) {
+    if (kl === 'magier' || kl === 'heiler') return stab(t, kl, H);
+    if (kl === 'bogenschuetze') return bogen(t);
+    if (kl === 'barde') return laute(t);
+    return schwertLokal(t);
+  }
+
   /* ---------- Rumpf (Brust) ---------- */
   function rumpf(t) {
     const c = mat(t);
@@ -412,15 +573,34 @@
   }
 
   /* ---------- Arme ---------- */
-  function arme(t, pose, haut, schwertT) {
+  function arme(t, pose, haut, schwertT, kl = 'ritter') {
     const c = mat(t);
     const aermel = t < 0 ? BASIS.m : c.m;
     const hand = t <= 0 ? haut.m : c.l;
     let s = '';
     const sw = (tr) => (schwertT >= -1 ? `<g transform="${tr}">${schwertLokal(schwertT)}</g>` : '');
+    const hinten = t < 0 ? BASIS.d : c.d;
+    const wf = (tr, H) => (schwertT >= -1 ? `<g transform="${tr}">${waffeLokal(kl, schwertT, H)}</g>` : '');
+    if (kl !== 'ritter' && pose !== 'triumph') {
+      if (kl === 'magier' || kl === 'heiler') {
+        s += wf('translate(56,-133)', 133);
+        s += glied('M27,-190 Q62,-168 55,-136', hinten, 12) + kreis(56, -134, 7, hand);
+        s += glied('M-29,-188 Q-58,-156 -30,-124', aermel, 13) + kreis(-31, -124, 7.5, hand);
+      } else if (kl === 'bogenschuetze') {
+        s += glied('M27,-188 Q52,-160 30,-124', hinten, 12) + kreis(31, -124, 7, hand);
+        s += wf('translate(-62,-134)', 0);
+        s += glied('M-29,-188 Q-64,-166 -61,-136', aermel, 13) + kreis(-61, -134, 7.5, hand);
+      } else {
+        s += glied('M27,-190 Q50,-158 27,-128', hinten, 12);
+        s += wf('translate(-18,-170) rotate(135)', 0);
+        s += kreis(27, -128, 7, hand);
+        s += glied('M-29,-188 Q-48,-172 -20,-170', aermel, 13) + kreis(-19, -170, 7.5, hand);
+      }
+      return s;
+    }
     if (pose === 'triumph') {
       s += glied('M27,-190 L42,-226 L35,-260', t < 0 ? BASIS.d : c.d, 12);
-      s += sw('translate(35,-263) rotate(-6)');
+      s += kl === 'ritter' ? sw('translate(35,-263) rotate(-6)') : wf(`translate(35,-263) rotate(${kl === 'barde' ? -10 : -6})`, 70);
       s += kreis(35, -262, 7.5, hand);
       s += glied('M-29,-188 Q-62,-156 -27,-124', aermel, 13);
       s += kreis(-25, -124, 7.5, hand);
@@ -629,6 +809,7 @@
     const look = opts.look || { geschlecht: 'held', haut: 0, haar: 0 };
     const a = Object.assign({ kopf: -1, brust: -1, beine: -1, fuesse: -1, haende: -1, begleiter: -1 }, opts.ausr || {});
     const pose = opts.pose || 'grund';
+    const kl = opts.heldenKlasse || 'ritter';
     const id = opts.id || 'held';
     const vb = opts.viewBox || '-175 -400 350 410';
     const haut = HAUT[look.haut] || HAUT[0];
@@ -642,13 +823,19 @@
     s += `<g class="atmen">`;
     s += rumpf(a.brust);
     s += kopf(look, a.kopf, pose);
-    s += arme(a.brust, pose, haut, a.haende);
+    s += arme(a.brust, pose, haut, a.haende, kl);
     s += schultern(a.brust);
     s += `</g></g>`;
     if (opts.effekte !== false) s += effekteVorne();
     return s + `</svg>`;
   };
 
+  HK.grafik.waffe = function (t, kl) {
+    if (!kl || kl === 'ritter') return HK.grafik.schwert(t);
+    if (kl === 'bogenschuetze') return `<svg viewBox="-62 -102 84 204" xmlns="http://www.w3.org/2000/svg">${bogen(t)}</svg>`;
+    if (kl === 'barde') return `<svg viewBox="-50 -125 100 180" xmlns="http://www.w3.org/2000/svg">${laute(t)}</svg>`;
+    return `<svg viewBox="-55 -185 110 215" xmlns="http://www.w3.org/2000/svg">${stab(t, kl, 22)}</svg>`;
+  };
   HK.grafik.schwert = function (t) {
     return `<svg viewBox="-50 -165 100 195" xmlns="http://www.w3.org/2000/svg"><g transform="translate(0,6)">${schwertLokal(t)}</g></svg>`;
   };
@@ -661,12 +848,12 @@
     fuesse: '-70 -52 140 58',
     begleiter: '-185 -175 170 182',
   };
-  HK.grafik.itemVorschau = function (slot, tier, look) {
-    if (slot === 'haende') return HK.grafik.schwert(tier);
+  HK.grafik.itemVorschau = function (slot, tier, look, kl) {
+    if (slot === 'haende') return HK.grafik.waffe(tier, kl);
     if (slot === 'begleiter') return `<svg viewBox="${tier >= 4 ? '-175 -150 150 158' : '-152 -108 96 114'}" xmlns="http://www.w3.org/2000/svg">${begleiter(tier)}</svg>`;
     const ausr = { kopf: -1, brust: -1, beine: -1, fuesse: -1, haende: -1, begleiter: -1 };
     ausr[slot] = tier;
     if (slot === 'brust') ausr.haende = -2; // kein Schwert im Weg
-    return HK.grafik.held({ look, ausr, effekte: false, viewBox: AUSSCHNITT[slot], id: 'vorschau' });
+    return HK.grafik.held({ look, ausr, effekte: false, viewBox: AUSSCHNITT[slot], id: 'vorschau', heldenKlasse: kl });
   };
 })();

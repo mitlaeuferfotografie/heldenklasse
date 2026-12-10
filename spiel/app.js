@@ -249,27 +249,27 @@
       const boni = [];
       HK.PLAETZE.forEach((pl) => {
         const t = g.ausr[pl.id];
-        if (t >= 0) { const it = HK.item(pl.id, t); if (it.bonus) boni.push(kurzBonus(it.bonus)); }
+        if (t >= 0) { const it = HK.item(pl.id, t, g.held.klasse); if (it.bonus) boni.push(kurzBonus(it.bonus)); }
       });
       const setTeile = HK.SET.plaetze.filter((s) => g.ausr[s] >= HK.SET.stufe).length;
       const setGefunden = HK.SET.plaetze.filter((s) => L.besteStufe(g, s) >= HK.SET.stufe).length;
       if (setGefunden > 0) boni.push(setTeile === HK.SET.plaetze.length ? `${HK.SET.name} komplett: +${HK.SET.bonus}` : `${HK.SET.name}: ${setTeile} von ${HK.SET.plaetze.length} Teilen`);
       const reiter = HK.PLAETZE.map((pl) => {
         const t = g.ausr[pl.id], n = L.gefunden(g, pl.id).length;
-        return `<button class="kammer-reiter${pl.id === platz ? ' an' : ''}" data-platz="${pl.id}"><div class="bild">${t >= 0 ? G.itemVorschau(pl.id, t, look) : ''}</div><span>${pl.name}</span><small>${n} gefunden</small></button>`;
+        return `<button class="kammer-reiter${pl.id === platz ? ' an' : ''}" data-platz="${pl.id}"><div class="bild">${t >= 0 ? G.itemVorschau(pl.id, t, look, g.held.klasse) : ''}</div><span>${pl.name}</span><small>${n} gefunden</small></button>`;
       }).join('');
       const stufen = L.gefunden(g, platz);
       const teile = stufen.length
         ? stufen.map((t) => {
-          const it = HK.item(platz, t), sel = it.seltenheit;
+          const it = HK.item(platz, t, g.held.klasse), sel = it.seltenheit;
           return `<button class="kammer-teil${g.ausr[platz] === t ? ' an' : ''}" data-t="${t}" style="--selt:${sel.farbe}">` +
             `<div class="selt" style="color:${sel.id === 'gewoehnlich' ? '#777' : sel.farbe}">${sel.name}</div>` +
-            `<div class="bild">${G.itemVorschau(platz, t, look)}</div><span>${esc(it.name)}</span><small>${it.bonus ? HK.bonusText(it.bonus) : 'nur Aussehen'}</small></button>`;
+            `<div class="bild">${G.itemVorschau(platz, t, look, g.held.klasse)}</div><span>${esc(it.name)}</span><small>${it.bonus ? HK.bonusText(it.bonus) : 'nur Aussehen'}</small></button>`;
         }).join('')
         : `<div class="kammer-leer">Für diesen Platz wurde noch nichts gefunden.</div>`;
       const k = modal(
         `<h2>Ausrüstung: ${esc(g.held.name)}</h2>` +
-        `<div class="kammer"><div class="kammer-held">${G.held({ look, ausr: g.ausr, id: 'kammer', effekte: false, viewBox: '-160 -340 310 348' })}</div>` +
+        `<div class="kammer"><div class="kammer-held">${G.held({ look, ausr: g.ausr, id: 'kammer', effekte: false, viewBox: '-160 -340 310 348', heldenKlasse: g.held.klasse })}</div>` +
         `<div class="kammer-rechts"><div class="kammer-reiterleiste">${reiter}</div><div class="kammer-teile">${teile}</div>` +
         `<div class="kammer-boni"><b>Aktive Boni:</b> ${boni.length ? boni.join(' · ') : 'noch keine'}</div></div></div>` +
         `<div class="zeile" style="margin-top:1.6vh"><button class="knopf blau" data-x="fertig">Fertig</button></div>`
@@ -293,12 +293,12 @@
 
   /* ---------- Neue Gruppe ---------- */
   function gruppeFormular() {
-    const f = { look: { geschlecht: 'held', haut: 0, haar: 0 }, stunden: 1 };
+    const f = { look: { geschlecht: 'held', haut: 0, haar: 0 }, stunden: 1, klasse: 'ritter' };
     const k = modal(
       `<h2>Neuen Helden erschaffen</h2><div class="formular"><div>` +
       `<label>Name der Lerngruppe</label><input id="fName" type="text" maxlength="24" placeholder="z. B. Musik 3/4 b">` +
       `<label>Name des Helden (von der Gruppe gewählt)</label><input id="fHeld" type="text" maxlength="22" placeholder="z. B. Sir Leo der Mutige">` +
-      `<label>Klasse</label><div class="wahl">${HK.KLASSEN.map((c) => `<button ${c.aktiv ? 'class="an"' : 'disabled'}>${c.name}${c.aktiv ? '' : ' <small>(bald)</small>'}</button>`).join('')}</div>` +
+      `<label>Klasse</label><div class="wahl" id="fKlasse">${HK.KLASSEN.map((c, i) => `<button data-v="${c.id}" ${c.aktiv ? (i === 0 ? 'class="an"' : '') : 'disabled'}>${c.name}${c.aktiv ? '' : ' <small>(bald)</small>'}</button>`).join('')}</div><div class="hinweistext" id="fKlasseInfo"></div>` +
       `<label>Held oder Heldin</label><div class="wahl" id="fGeschl"><button data-v="held" class="an">Held</button><button data-v="heldin">Heldin</button></div>` +
       `<label>Hautfarbe</label><div class="wahl" id="fHaut">${G.HAUT.map((h, i) => `<button class="farbe${i === 0 ? ' an' : ''}" data-v="${i}" style="background:${h.m}" aria-label="Hautfarbe ${i + 1}"></button>`).join('')}</div>` +
       `<label>Haarfarbe</label><div class="wahl" id="fHaar">${G.HAAR.map((h, i) => `<button class="farbe${i === 0 ? ' an' : ''}" data-v="${i}" style="background:${h}" aria-label="Haarfarbe ${i + 1}"></button>`).join('')}</div>` +
@@ -309,7 +309,7 @@
       `<div class="zeile"><button class="knopf zweit" id="fZurueck">Zurück</button><button class="knopf blau" id="fOk">Held erschaffen</button></div>`
     );
     const vorschau = () => {
-      $('#fVorschau', k).innerHTML = G.held({ look: f.look, ausr: {}, id: 'fv', viewBox: '-125 -300 250 312' });
+      $('#fVorschau', k).innerHTML = G.held({ look: f.look, ausr: {}, id: 'fv', viewBox: '-125 -300 250 312', heldenKlasse: f.klasse });
       $('#fVorschau svg', k).classList.add('g1', 'g2');
     };
     const wahl = (id, setze) => {
@@ -322,6 +322,9 @@
         vorschau();
       };
     };
+    const klasseInfo = () => { const c = HK.KLASSEN.find((x) => x.id === f.klasse); $('#fKlasseInfo', k).textContent = c.lieblingswert === 'harmonie' ? 'Lieblingswert: Harmonie (+3, wenn alle vier Werte Punkte bekommen)' : `Lieblingswert: ${HK.wert(c.lieblingswert).name}`; };
+    wahl('#fKlasse', (v) => { f.klasse = v; klasseInfo(); });
+    klasseInfo();
     wahl('#fGeschl', (v) => { f.look.geschlecht = v; });
     wahl('#fHaut', (v) => { f.look.haut = +v; });
     wahl('#fHaar', (v) => { f.look.haar = +v; });
@@ -335,7 +338,7 @@
     $('#fOk', k).onclick = () => {
       const name = $('#fName', k).value.trim(), heldName = $('#fHeld', k).value.trim();
       if (!name || !heldName) { $('#fFehler', k).textContent = 'Bitte Gruppenname und Heldenname eintragen.'; return; }
-      Z.gruppen.push(L.neueGruppe({ name, heldName, look: f.look, stunden: f.stunden }));
+      Z.gruppen.push(L.neueGruppe({ name, heldName, look: f.look, stunden: f.stunden, klasse: f.klasse }));
       speichern();
       lehrerMenue();
     };
@@ -494,7 +497,7 @@
     const pose = stufe >= 5 ? 'triumph' : 'grund';
     let svg = $('#heldBox svg');
     if (neu || !svg || svg.getAttribute('data-pose') !== pose) {
-      $('#heldBox').innerHTML = G.held({ look: g.held.look, ausr: g.ausr, pose, id: 'bh', viewBox: '-140 -312 280 320' });
+      $('#heldBox').innerHTML = G.held({ look: g.held.look, ausr: g.ausr, pose, id: 'bh', viewBox: '-140 -312 280 320', heldenKlasse: g.held.klasse });
       svg = $('#heldBox svg');
       svg.setAttribute('data-pose', pose);
     }
@@ -688,7 +691,7 @@
         k.innerHTML =
           `<h2>${titel}</h2><div class="truhe-gross" style="height:15vh">${G.truhe(gross, true, s.farbe)}</div>` +
           `<div class="item-karte" style="border-color:${s.farbe}"><div class="selt" style="color:${s.id === 'gewoehnlich' ? '#777' : s.farbe}">${s.name}</div>` +
-          `<div class="bild">${G.itemVorschau(item.slot, item.tier, g.held.look)}</div><h3>${esc(item.name)}</h3><p>${platz} · ${HK.bonusText(item.bonus)}</p></div>` +
+          `<div class="bild">${G.itemVorschau(item.slot, item.tier, g.held.look, g.held.klasse)}</div><h3>${esc(item.name)}</h3><p>${platz} · ${HK.bonusText(item.bonus)}</p></div>` +
           `<div class="zeile"><button class="knopf blau" id="trAn">Anlegen!</button></div>`;
         $('#trAn', k).onclick = () => {
           modalZu();

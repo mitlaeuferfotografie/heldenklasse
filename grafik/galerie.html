@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Heldenklasse – Grafik-Galerie</title>
-<link rel="stylesheet" href="held.css?v=18">
+<link rel="stylesheet" href="held.css?v=20">
 <style>
   body { font-family: Arial, Helvetica, sans-serif; margin: 20px; background: #f4efe4; color: #222; }
   h2 { margin: 28px 0 8px; }
@@ -16,7 +16,8 @@
 </style>
 </head>
 <body>
-<h1>Grafik-Galerie: Ritter</h1>
+<h1>Grafik-Galerie: <span id="klName">Ritter</span></h1>
+<p id="klassen"></p>
 <p>Alle Ausrüstungsstufen und die Stufen des Heldenglanzes zum Prüfen. Die App selbst ist <a href="../index.html">index.html</a>.</p>
 
 <h2>Komplette Ausrüstung je Stufe</h2>
@@ -35,23 +36,27 @@
 <h2>Bosse</h2>
 <div class="reihe" id="bosse"></div>
 
-<script src="../spiel/daten.js?v=18"></script>
-<script src="held.js?v=18"></script>
-<script src="boss.js?v=18"></script>
+<script src="../spiel/daten.js?v=20"></script>
+<script src="held.js?v=20"></script>
+<script src="boss.js?v=20"></script>
 <script>
   const G = HK.grafik;
+  const kl = new URLSearchParams(location.search).get('klasse') || 'ritter';
+  const KL = (HK.KLASSEN || []).find((k) => k.id === kl) || { name: 'Ritter' };
+  document.getElementById('klName').textContent = KL.name;
+  document.getElementById('klassen').innerHTML = 'Klasse: ' + (HK.KLASSEN || []).map((k) => k.id === kl ? `<b>${k.name}</b>` : `<a href="?klasse=${k.id}&v=19">${k.name}</a>`).join(' · ');
   const look = { geschlecht: 'held', haut: 0, haar: 0 };
   const alle = (t) => ({ kopf: t, brust: t, beine: t, fuesse: t, haende: t, begleiter: t });
   const namen = ['ohne', 'Leder', 'Eisen', 'Stahl', 'Gold', 'Kristall', 'Sternenmetall'];
   let h = '';
-  for (let t = -1; t <= 5; t++) h += `<div class="karte">${G.held({ look, ausr: alle(t), id: 's' + t })}${namen[t + 1]}</div>`;
+  for (let t = -1; t <= 5; t++) h += `<div class="karte">${G.held({ look, ausr: alle(t), id: 's' + t, heldenKlasse: kl })}${namen[t + 1]}</div>`;
   document.getElementById('stufen').innerHTML = h;
 
   let stufe = 0;
   const glanzEl = document.getElementById('glanz');
   function zeigeGlanz() {
     const pose = stufe >= 5 ? 'triumph' : 'grund';
-    glanzEl.innerHTML = G.held({ look, ausr: alle(2), pose, id: 'gl' });
+    glanzEl.innerHTML = G.held({ look, ausr: alle(2), pose, id: 'gl', heldenKlasse: kl });
     const svg = glanzEl.querySelector('svg');
     for (let k = 1; k <= stufe; k++) svg.classList.add('g' + k);
   }
@@ -60,14 +65,14 @@
 
   h = '';
   [[{ geschlecht: 'heldin', haut: 0, haar: 1 }, 1], [{ geschlecht: 'heldin', haut: 1, haar: 2 }, 3], [{ geschlecht: 'held', haut: 2, haar: 3 }, 4], [{ geschlecht: 'heldin', haut: 2, haar: 0 }, 5]].forEach(([l, t], i) => {
-    h += `<div class="karte">${G.held({ look: l, ausr: alle(t), id: 'l' + i })}</div>`;
+    h += `<div class="karte">${G.held({ look: l, ausr: alle(t), id: 'l' + i, heldenKlasse: kl })}</div>`;
   });
   document.getElementById('looks').innerHTML = h;
 
   h = '';
   ['kopf', 'brust', 'beine', 'fuesse', 'haende', 'begleiter'].forEach((slot) => {
     h += `<h3>${slot}</h3><div class="reihe">`;
-    for (let t = 0; t <= 5; t++) h += `<div class="karte klein">${G.itemVorschau(slot, t, look)}${t}</div>`;
+    for (let t = 0; t <= 5; t++) h += `<div class="karte klein">${G.itemVorschau(slot, t, look, kl)}${t}</div>`;
     h += '</div>';
   });
   document.getElementById('teile').innerHTML = h;

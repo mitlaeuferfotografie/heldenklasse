@@ -28,9 +28,9 @@
       const klasse = HK.KLASSEN.find((k) => k.id === g.held.klasse);
       if (klasse && klasse.lieblingswert !== 'harmonie') {
         const n = Math.floor((p[klasse.lieblingswert] || 0) / 2);
-        if (n > 0) boni.push({ text: `${klasse.name}bonus: ${HK.wert(klasse.lieblingswert).name}`, n, wert: klasse.lieblingswert });
+        if (n > 0) boni.push({ text: `Klassenbonus ${klasse.name}: ${HK.wert(klasse.lieblingswert).name}`, n, wert: klasse.lieblingswert });
       } else if (klasse && HK.WERTE.every((w) => p[w.id] > 0)) {
-        boni.push({ text: 'Harmonie-Bonus', n: 3 });
+        boni.push({ text: 'Klassenbonus Barde: Harmonie', n: 3 });
       }
       const ev = HK.EREIGNISSE.find((e) => e.id === stunde.ereignis);
       if (ev && ev.wert && p[ev.wert] > 0) boni.push({ text: `Würfel: ${HK.wert(ev.wert).name} zählt doppelt`, n: p[ev.wert], wert: ev.wert });
@@ -38,7 +38,7 @@
       HK.PLAETZE.forEach((pl) => {
         const t = g.ausr[pl.id];
         if (t < 0) return;
-        const it = HK.item(pl.id, t);
+        const it = HK.item(pl.id, t, g.held.klasse);
         if (it.bonus && it.bonus.art === 'wert' && p[it.bonus.wert] > 0) boni.push({ text: `durch ${it.name}`, n: 1, wert: it.bonus.wert });
       });
       if (HK.SET.plaetze.every((s) => g.ausr[s] >= HK.SET.stufe)) boni.push({ text: HK.SET.name, n: HK.SET.bonus });
@@ -55,7 +55,7 @@
       HK.PLAETZE.forEach((pl) => {
         const t = g.ausr[pl.id];
         if (t < 0) return;
-        const it = HK.item(pl.id, t);
+        const it = HK.item(pl.id, t, g.held.klasse);
         if (it.bonus && it.bonus.art === 'schaden') schaden.push({ text: `durch ${it.name}`, n: it.bonus.n });
       });
     }
@@ -131,11 +131,11 @@
     if (!k.length) return null;
     const wahl = k[Math.floor(Math.random() * k.length)];
     // Glückssprung: mit Truhen-Boni wahrscheinlicher
-    const truhenBoni = HK.PLAETZE.filter((pl) => g.ausr[pl.id] >= 0 && (HK.item(pl.id, g.ausr[pl.id]).bonus || {}).art === 'truhe').length;
+    const truhenBoni = HK.PLAETZE.filter((pl) => g.ausr[pl.id] >= 0 && (HK.item(pl.id, g.ausr[pl.id], g.held.klasse).bonus || {}).art === 'truhe').length;
     if (wahl.tier < 5 && wahl.tier < maxT && Math.random() < 0.15 + 0.1 * truhenBoni) wahl.tier += 1;
     g.ausr[wahl.slot] = wahl.tier; // das neue Teil ist besser als alles Bisherige und wird angelegt
     if (!g.besitz.includes(`${wahl.slot}-${wahl.tier}`)) g.besitz.push(`${wahl.slot}-${wahl.tier}`);
-    return HK.item(wahl.slot, wahl.tier);
+    return HK.item(wahl.slot, wahl.tier, g.held.klasse);
   };
 
   /* ---------- Gruppen und Speicher ---------- */
@@ -184,7 +184,8 @@
   L.heldencode = function (g) {
     const b = [];
     const lk = g.held.look;
-    schreib(b, 1, 3);
+    schreib(b, 2, 3);
+    schreib(b, Math.max(0, HK.KLASSEN.findIndex((k) => k.id === g.held.klasse)), 3);
     schreib(b, lk.geschlecht === 'heldin' ? 1 : 0, 1);
     schreib(b, lk.haut, 2);
     schreib(b, lk.haar, 2);
@@ -216,7 +217,9 @@
       schreib(b, v, 5);
     }
     const pos = { i: 0 };
-    if (lies(b, pos, 3) !== 1) throw new Error('Diesen Heldencode kennt die App nicht.');
+    const version = lies(b, pos, 3);
+    if (version !== 1 && version !== 2) throw new Error('Diesen Heldencode kennt die App nicht.');
+    const klasse = version === 2 ? (HK.KLASSEN[lies(b, pos, 3)] || HK.KLASSEN[0]).id : 'ritter';
     const look = { geschlecht: lies(b, pos, 1) ? 'heldin' : 'held', haut: lies(b, pos, 2) % 3, haar: lies(b, pos, 2) };
     const level = lies(b, pos, 6), xp = lies(b, pos, 9), stunden = lies(b, pos, 5) + 1;
     const ausr = {};
@@ -227,7 +230,7 @@
     const nutz = pos.i;
     const sum = lies(b, pos, 8);
     if (sum !== pruef(b.slice(0, nutz))) throw new Error('Der Heldencode ist nicht vollständig richtig. Bitte noch einmal genau abtippen.');
-    const g = L.neueGruppe({ name, heldName, look, stunden });
+    const g = L.neueGruppe({ name, heldName, look, stunden, klasse });
     Object.assign(g, { level: Math.max(1, level), xp, ausr, besitz, bosseBesiegt: besiegt, glueck });
     if (bi < HK.BOSS_POOL.length) {
       const max = L.bossLeben(stunden);
