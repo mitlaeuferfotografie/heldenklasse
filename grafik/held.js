@@ -215,32 +215,62 @@
       s += `<path class="o" d="M-2,-197 L6,-184 L14,-197 Z" fill="#e3ad86"/>`;
       s += `<path d="M10,-180 Q16,-150 12,-124" fill="none" stroke="${c.d}" stroke-width="2.5"/>`;
     } else if (t === 0) {
+      // Lederwams mit Nieten und Schultergurt samt Tasche
       s += `<path d="M6,-190 L6,-126" stroke="${c.t}" stroke-width="2"/>`;
       s += `<path d="M1,-186 L11,-178 M11,-186 L1,-178 M1,-174 L11,-166 M11,-174 L1,-166 M1,-162 L11,-154 M11,-162 L1,-154" stroke="#e8d4a8" stroke-width="2"/>`;
+      for (let y = -186; y <= -130; y += 11) s += kreis(-12, y, 1.6, '#c9a46a', '') + kreis(24, y, 1.6, '#c9a46a', '');
+      s += `<path class="o" d="M-26,-196 L-17,-197 L29,-126 L21,-121 Z" fill="#5a3a20" style="stroke-width:2.5"/>`;
+      s += `<rect class="o" x="2" y="-166" width="8" height="8" fill="#c9a46a" style="stroke-width:2"/>`;
+      s += `<path class="o" d="M16,-136 L32,-136 L31,-118 L17,-118 Z" fill="${c.l}" style="stroke-width:2.5"/><path d="M16,-136 L32,-136 L30,-128 L18,-128 Z" fill="${c.d}"/>`;
     } else if (t === 1) {
+      // Kettenhemd mit rotem Wappenrock
       let k = '';
       for (let y = -188; y <= -128; y += 8) {
         k += `M-16,${y}`;
         for (let x = 0; x < 9; x++) k += ' q2.5,3.5 5,0';
       }
       s += `<path d="${k}" fill="none" stroke="${c.d}" stroke-width="1.6"/>`;
+      s += `<path class="o" d="M-10,-197 L22,-197 L24,-98 L17,-90 L6,-98 L-5,-90 L-11,-98 Z" fill="#a33a2e"/>`;
+      s += `<path d="M-10,-197 L-2,-197 L-3,-96 L-5,-90 L-11,-98 Z" fill="#7a2820"/>`;
+      s += `<path class="o" d="M-2,-182 L16,-182 L16,-168 Q7,-156 -2,-168 Z" fill="#e0b23c" style="stroke-width:2.5"/>`;
+      s += `<path d="M7,-180 L7,-162 M0,-174 L14,-174" stroke="#a33a2e" stroke-width="2.5"/>`;
     } else {
-      s += `<path d="M-17,-152 L28,-152 M-17,-135 L27,-135" stroke="${OL}" stroke-width="2.5"/>`;
+      // Plattenpanzer: Silhouette wird mit jeder Stufe breiter
+      const w = [0, 0, 2, 5, 7, 9][t];
+      s += `<path class="o" d="M${-33 - w},-201 L${33 + w},-201 L${30 + w},-152 Q6,${-136 + w} ${-30 - w},-152 Z" fill="${c.m}"/>`;
+      s += `<path d="M${-33 - w},-201 L-6,-201 L-8,${-139 + w * 0.5} Q-20,-144 ${-30 - w},-152 Z" fill="${c.d}"/>`;
+      // Bauchreifen
+      const reifen = t >= 4 ? 3 : 2;
+      for (let i = 0; i < reifen; i++) {
+        const y = -146 + i * (24 / reifen);
+        s += `<path class="o" d="M${-26 - w * 0.5},${y} L${26 + w * 0.5},${y} L${25 + w * 0.5},${y + 24 / reifen} L${-25 - w * 0.5},${y + 24 / reifen} Z" fill="${i % 2 ? c.m : c.d}" style="stroke-width:2.5"/>`;
+      }
       if (t === 2) {
-        s += `<path class="o" d="M6,-184 L15,-170 L6,-156 L-3,-170 Z" fill="${c.t}"/>`;
-        s += kreis(-12, -188, 1.8, c.d, '') + kreis(24, -188, 1.8, c.d, '') + kreis(-12, -143, 1.8, c.d, '') + kreis(23, -143, 1.8, c.d, '');
+        s += `<path d="M6,-199 L6,-142" stroke="${c.l}" stroke-width="3"/>`;
+        s += `<path class="o" d="M6,-186 L15,-172 L6,-158 L-3,-172 Z" fill="${c.t}"/>`;
+        s += kreis(-24, -194, 2, c.d, '') + kreis(30, -194, 2, c.d, '') + kreis(-24, -156, 2, c.d, '') + kreis(28, -156, 2, c.d, '');
       }
       if (t === 3) {
-        s += `<path d="M-12,-186 Q-4,-176 -10,-164 M24,-186 Q16,-176 22,-164" fill="none" stroke="${c.d}" stroke-width="2.5"/>`;
-        s += `<path class="o" d="M6,-186 L16,-170 L6,-154 L-4,-170 Z" fill="${c.l}"/>` + `<ellipse class="o" cx="6" cy="-170" rx="5" ry="7" fill="${c.g}"/>`;
+        // Brustmuskeln und Sonnenwappen
+        s += `<path d="M-24,-186 Q-10,-170 6,-178 Q22,-170 34,-186" fill="none" stroke="${c.d}" stroke-width="3"/>`;
+        let st = '';
+        for (let k = 0; k < 8; k++) {
+          const a1 = (k / 8) * Math.PI * 2, a2 = a1 + 0.2, a3 = a1 - 0.2;
+          st += `M${(6 + Math.cos(a2) * 9).toFixed(1)},${(-168 + Math.sin(a2) * 9).toFixed(1)} L${(6 + Math.cos(a1) * 18).toFixed(1)},${(-168 + Math.sin(a1) * 18).toFixed(1)} L${(6 + Math.cos(a3) * 9).toFixed(1)},${(-168 + Math.sin(a3) * 9).toFixed(1)} Z `;
+        }
+        s += `<path class="o" d="${st}" fill="${c.l}" style="stroke-width:2"/>`;
+        s += kreis(6, -168, 9, c.g);
+        s += `<circle cx="3" cy="-171" r="2.5" fill="#fff" opacity=".7"/>`;
       }
       if (t === 4) {
-        s += `<path d="M-17,-197 L6,-170 L31,-197 Z" fill="${c.l}" opacity=".7"/><path d="M-17,-152 L6,-170 L28,-152 Z" fill="${c.d}" opacity=".5"/>`;
-        s += `<path class="o" d="M6,-186 L17,-170 L6,-150 L-5,-170 Z" fill="${c.g}"/><path d="M6,-184 L11,-172 L6,-170 Z" fill="#fff" opacity=".7"/>`;
+        s += `<path d="M${-33 - w},-201 L6,-170 L${33 + w},-201 Z" fill="${c.l}" opacity=".7"/><path d="M${-30 - w},-152 L6,-170 L${30 + w},-152 Z" fill="${c.d}" opacity=".5"/>`;
+        s += `<path class="o" d="M6,-190 L19,-170 L6,-146 L-7,-170 Z" fill="${c.g}"/><path d="M6,-188 L12,-173 L6,-170 Z" fill="#fff" opacity=".7"/>`;
+        s += `<path class="o" d="M${-28 - w},-199 L${-34 - w},-214 L${-20 - w},-199 Z M${30 + w},-199 L${38 + w},-214 L${24 + w},-199 Z" fill="${c.l}"/>`;
       }
       if (t === 5) {
-        s += `<path d="M-17,-196 L-17,-112 M27,-112 L31,-196" stroke="${c.t}" stroke-width="3"/>`;
-        s += `<path class="o rune" d="M6,-188 L9,-176 L21,-174 L11,-167 L14,-155 L6,-162 L-2,-155 L1,-167 L-9,-174 L3,-176 Z" fill="${c.t}"/>`;
+        s += `<path class="rune" d="M${-31 - w},-199 L${-28 - w},-152 Q6,${-136 + w} ${28 + w},-152 L${31 + w},-199" fill="none" stroke="${c.t}" stroke-width="3"/>`;
+        s += `<g class="rune"><circle cx="6" cy="-172" r="17" fill="${c.g}" opacity=".3"/></g>`;
+        s += `<path class="o rune" d="M6,-192 L10,-177 L24,-175 L13,-166 L17,-151 L6,-160 L-5,-151 L-1,-166 L-12,-175 L2,-177 Z" fill="${c.t}"/>`;
       }
     }
     // Gürtel
@@ -258,7 +288,12 @@
   }
 
   function schultern(t) {
-    if (t < 1) return '';
+    if (t < 0) return '';
+    if (t === 0) {
+      const c0 = mat(0);
+      return `<path class="o" d="M-50,-186 Q-48,-204 -30,-202 Q-18,-200 -16,-190 Q-30,-196 -50,-186 Z" fill="${c0.d}"/>` +
+        `<path d="M-44,-192 Q-32,-198 -22,-194" fill="none" stroke="#e8d4a8" stroke-width="1.6" stroke-dasharray="3 2.5"/>`;
+    }
     const c = mat(t);
     const g = [0, 10, 14, 20, 25, 29][t];
     let s = '';
@@ -531,7 +566,7 @@
   // Ausschnitt des Helden für die Truhe, auf den Platz des neuen Gegenstands gezoomt
   const AUSSCHNITT = {
     kopf: '-100 -345 200 160',
-    brust: '-85 -215 170 140',
+    brust: '-100 -240 200 165',
     beine: '-70 -130 140 125',
     fuesse: '-70 -52 140 58',
     begleiter: '-150 -95 95 100',
