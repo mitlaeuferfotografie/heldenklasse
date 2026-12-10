@@ -392,6 +392,25 @@
     return s;
   }
 
+  /* ---------- Schwert in der Scheide (kurze Schwerter, Grundpose) ---------- */
+  function scheide(t) {
+    const L = [80, 94, 110, 118][t + 1];
+    const bw = [12, 13, 9, 10][t + 1] / 2 + 3;
+    const farbe = ['#7a5232', '#5a3a20', '#4a3424', '#203d7e'][t + 1];
+    const beschlag = ['#7a5232', '#a87a4a', '#8a8f9b', '#c9d3e1'][t + 1];
+    let s = `<path d="M-6,-121 Q-12,-112 -16,-108" fill="none" stroke="${OL}" stroke-width="4"/>`;
+    s += `<g transform="translate(-14,-112) rotate(205)">`;
+    s += schwertLokal(t);
+    s += `<path class="o" d="M${-bw},-11 L${bw},-11 L${bw - 1},${-L} Q0,${-L - 12} ${-bw + 1},${-L} Z" fill="${farbe}"/>`;
+    s += `<path d="M${-bw + 2},-14 L${-bw + 2},${-L + 2}" stroke="#fff" stroke-width="2" opacity=".18"/>`;
+    if (t >= 0) {
+      s += `<path class="o" d="M${-bw},-11 L${bw},-11 L${bw},-18 L${-bw},-18 Z" fill="${beschlag}" style="stroke-width:2.5"/>`;
+      s += `<path class="o" d="M${-bw + 1},${-L + 4} L${bw - 1},${-L + 4} L${bw - 1},${-L} Q0,${-L - 12} ${-bw + 1},${-L} Z" fill="${beschlag}" style="stroke-width:2.5"/>`;
+    }
+    if (t === 2) s += kreis(0, -L * 0.5, 3, '#5fc6ff');
+    return s + `</g>`;
+  }
+
   /* ---------- Arme ---------- */
   function arme(t, pose, haut, schwertT) {
     const c = mat(t);
@@ -405,6 +424,12 @@
       s += kreis(35, -262, 7.5, hand);
       s += glied('M-29,-188 Q-62,-156 -27,-124', aermel, 13);
       s += kreis(-25, -124, 7.5, hand);
+    } else if (schwertT >= -1 && schwertT <= 2) {
+      // Kurzes Schwert reicht nicht bis zum Boden: steckt in der Scheide am Gürtel, Fäuste in die Hüften
+      s += glied('M27,-188 Q52,-160 30,-124', t < 0 ? BASIS.d : c.d, 12);
+      s += scheide(schwertT);
+      s += glied('M-29,-188 Q-58,-156 -30,-124', aermel, 13);
+      s += kreis(31, -124, 7, hand) + kreis(-31, -124, 7.5, hand);
     } else {
       s += sw('translate(6,-141) rotate(180)');
       s += glied('M27,-188 Q44,-162 14,-142', t < 0 ? BASIS.d : c.d, 12);
