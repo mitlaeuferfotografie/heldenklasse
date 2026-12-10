@@ -171,7 +171,7 @@
   /* ---------- Schwert (Hände) ---------- */
   // lokal: Griffmitte im Ursprung, Klinge zeigt nach oben (negativ y)
   function schwertLokal(t) {
-    const L = [80, 94, 110, 118, 124, 132, 142][t + 1];
+    const L = [80, 94, 110, 126, 130, 136, 142][t + 1];
     const bw = [12, 13, 9, 10, 11, 14, 18][t + 1] / 2;
     const gw = [14, 11, 20, 22, 26, 34, 40][t + 1];
     const klinge = ['#c08a58', '#a9a196', '#c9ced8', '#e8f1fb', '#fff6dc', '#c8f4ff', '#2a2456'][t + 1];
@@ -424,7 +424,7 @@
       s += kreis(35, -262, 7.5, hand);
       s += glied('M-29,-188 Q-62,-156 -27,-124', aermel, 13);
       s += kreis(-25, -124, 7.5, hand);
-    } else if (schwertT >= -1 && schwertT <= 2) {
+    } else if (schwertT >= -1 && schwertT <= 1) {
       // Kurzes Schwert reicht nicht bis zum Boden: steckt in der Scheide am Gürtel, Fäuste in die Hüften
       s += glied('M27,-188 Q52,-160 30,-124', t < 0 ? BASIS.d : c.d, 12);
       s += scheide(schwertT);
